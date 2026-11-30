@@ -1,6 +1,7 @@
 import { Injectable, inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { isEspnStatusFinal } from '../utils/board-activity';
+import { isUpcoming } from '../utils/upcoming-games';
 
 export type SportType = 'nfl' | 'nba' | 'ncaaf' | 'ufl' | 'wnba' | 'afl';
 
@@ -202,11 +203,11 @@ export class EspnService {
 
       if (!data?.events) return [];
 
-      const now = new Date();
+      const now = Date.now();
       const periodCount = SPORT_CONFIG[sport].periods;
 
       return data.events
-        .filter((event: any) => new Date(event.date) >= now)
+        .filter((event: any) => isUpcoming(event.date ?? '', now))
         .slice(0, 3)
         .map((event: any) => {
           const competition = event.competitions?.[0];

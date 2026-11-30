@@ -14,6 +14,7 @@ import { TeamHelmetComponent } from '../../shared/team-helmet.component';
 import { EspnService, EspnGame } from '../../core/services/espn.service';
 import { SCHEDULE } from './schedule.generated';
 import { ScheduledGame, formatKickoff } from './schedule.model';
+import { upcomingGames } from '../../core/utils/upcoming-games';
 
 @Component({
   selector: 'app-team-page',
@@ -45,29 +46,35 @@ import { ScheduledGame, formatKickoff } from './schedule.model';
               </div>
             </div>
 
-            @if (games().length > 0) {
+            @if (hasSchedule()) {
               <section class="rounded-card border border-qs-line bg-qs-panel shadow-pop lg:mt-2" aria-labelledby="games-heading">
                 <div class="flex items-baseline justify-between px-5 pb-1 pt-4">
                   <h2 id="games-heading" class="qs-label text-qs-muted">Upcoming games</h2>
-                  <span class="qs-label text-qs-muted">{{ games().length }}</span>
-                </div>
-                <ul>
-                  @for (game of games(); track game.id) {
-                    <li class="flex items-center gap-3 border-b border-qs-line px-5 py-3">
-                      <div class="min-w-0 flex-1">
-                        <p translate="no" class="font-mono text-sm font-semibold tracking-wide text-qs-ink">{{ abbr(game.awayTeam) }} &#64; {{ abbr(game.homeTeam) }}</p>
-                        <p class="mt-0.5 text-sm text-qs-muted">{{ formatDate(game.date) }}</p>
-                      </div>
-                      <button type="button" (click)="printSheet(game)" class="qs-btn qs-btn-ghost w-11 shrink-0 px-0 text-qs-muted hover:text-qs-ink"
-                              [attr.aria-label]="'Print the ' + abbr(game.awayTeam) + ' at ' + abbr(game.homeTeam) + ' board'">
-                        <ng-icon name="heroPrinter" class="text-lg" aria-hidden="true"></ng-icon>
-                      </button>
-                      <button type="button" (click)="createForGame(game)" class="qs-btn qs-btn-secondary shrink-0"
-                              [attr.aria-label]="'Create a board for ' + abbr(game.awayTeam) + ' at ' + abbr(game.homeTeam)">Create</button>
-                    </li>
+                  @if (games().length > 0) {
+                    <span class="qs-label text-qs-muted">{{ games().length }}</span>
                   }
-                </ul>
+                </div>
+                @if (games().length > 0) {
+                  <ul>
+                    @for (game of games(); track game.id) {
+                      <li class="flex items-center gap-3 border-b border-qs-line px-5 py-3">
+                        <div class="min-w-0 flex-1">
+                          <p translate="no" class="font-mono text-sm font-semibold tracking-wide text-qs-ink">{{ abbr(game.awayTeam) }} &#64; {{ abbr(game.homeTeam) }}</p>
+                          <p class="mt-0.5 text-sm text-qs-muted">{{ formatDate(game.date) }}</p>
+                        </div>
+                        <button type="button" (click)="printSheet(game)" class="qs-btn qs-btn-ghost w-11 shrink-0 px-0 text-qs-muted hover:text-qs-ink"
+                                [attr.aria-label]="'Print the ' + abbr(game.awayTeam) + ' at ' + abbr(game.homeTeam) + ' board'">
+                          <ng-icon name="heroPrinter" class="text-lg" aria-hidden="true"></ng-icon>
+                        </button>
+                        <button type="button" (click)="createForGame(game)" class="qs-btn qs-btn-secondary shrink-0"
+                                [attr.aria-label]="'Create a board for ' + abbr(game.awayTeam) + ' at ' + abbr(game.homeTeam)">Create</button>
+                      </li>
+                    }
+                  </ul>
                   <p class="px-5 py-3 text-sm text-qs-muted">Share the link before kickoff.</p>
+                } @else {
+                  <p class="px-5 pb-4 pt-2 text-sm text-qs-muted">No games on the schedule right now. Check back soon.</p>
+                }
               </section>
             }
           </header>
@@ -221,10 +228,15 @@ export class TeamPageComponent implements OnInit {
   public breadcrumbs: { name: string; path: string }[] = [];
   public divisionRivals: NflTeam[] = [];
   public hostsThanksgiving: boolean = false;
-  public games = signal<EspnGame[]>([]);
+  /** Games drop off at kickoff, checked against the load time, so a page prerendered last week shows no past games. */
+  public games = computed(() => upcomingGames(this.scheduled(), this.loadedAt));
+  /** The card shows while the team has any scheduled games, even if they have all kicked off since the build. */
+  public hasSchedule = computed(() => this.scheduled().length > 0);
   public showAuthModal = signal(false);
   public readonly digits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
   private printGame = signal<EspnGame | null>(null);
+  private readonly loadedAt = Date.now();
+  private scheduled = signal<EspnGame[]>([]);
 
   /** Matchup shown on the themed sheet: the chosen game, else the next game, else this team vs a blank opponent. */
   public sheet = computed(() => {
@@ -288,7 +300,7 @@ export class TeamPageComponent implements OnInit {
 
     // The build-time schedule draws the games card. With none, the card stays out rather than showing placeholders
     // that would vanish and shift the page.
-    this.games.set((SCHEDULE.teams[slug] ?? []).map(toEspnGame));
+    this.scheduled.set((SCHEDULE.teams[slug] ?? []).map(toEspnGame));
     this.loadGames();
   }
 
@@ -297,7 +309,7 @@ export class TeamPageComponent implements OnInit {
 
     try {
       const teamGames = await this.espn.getTeamSchedule(this.team.espnId, 'nfl');
-      if (teamGames.length > 0) this.games.set(teamGames);
+      if (teamGames.length > 0) this.scheduled.set(teamGames);
     } catch {
       // keep the build-time schedule
     }
