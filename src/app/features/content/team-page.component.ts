@@ -229,14 +229,14 @@ export class TeamPageComponent implements OnInit {
   public divisionRivals: NflTeam[] = [];
   public hostsThanksgiving: boolean = false;
   /** Games drop off at kickoff, checked against the load time, so a page prerendered last week shows no past games. */
-  public games = computed(() => upcomingGames(this.scheduled(), this.loadedAt));
+  protected readonly games = computed(() => upcomingGames(this.scheduled(), this.loadedAt));
   /** The card shows while the team has any scheduled games, even if they have all kicked off since the build. */
-  public hasSchedule = computed(() => this.scheduled().length > 0);
+  protected readonly hasSchedule = computed(() => this.scheduled().length > 0);
   public showAuthModal = signal(false);
   public readonly digits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
   private printGame = signal<EspnGame | null>(null);
   private readonly loadedAt = Date.now();
-  private scheduled = signal<EspnGame[]>([]);
+  private readonly scheduled = signal<EspnGame[]>([]);
 
   /** Matchup shown on the themed sheet: the chosen game, else the next game, else this team vs a blank opponent. */
   public sheet = computed(() => {
