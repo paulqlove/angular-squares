@@ -2,8 +2,8 @@ import { ResultRow, ResultsSummary } from './results';
 
 /**
  * Draws the winners picture as a 1080 by 1080 PNG for Share winners: the dark score header, the Winners list and a
- * footer with the QuarterScore lockup and the quarterscore.com wordmark, on the page's paper background. Colors are
- * the light theme's, so the picture looks the same whatever theme the sharer uses. Browser only.
+ * footer with the QuarterScore lockup and a "Run your own free board at quarterscore.com" line, on the page's paper
+ * background. Colors are the light theme's, so the picture looks the same whatever theme the sharer uses. Browser only.
  */
 export async function drawResultsImage(summary: ResultsSummary): Promise<Blob> {
   const [, logo] = await Promise.all([loadFonts(), loadLogo()]);
@@ -144,7 +144,7 @@ function paintRow(ctx: CanvasRenderingContext2D, row: ResultRow, cy: number): vo
   if (row.square) text(ctx, row.square, { x: nameX, y: cy + 27 }, { font: `400 19px ${MONO}`, color: C.muted, align: 'left', max });
 }
 
-/** The lockup, then the quarterscore.com wordmark 20px to its right in small muted mono, on the lockup's middle. */
+/** The lockup, then the "run your own" line 20px to its right in small muted mono, on the lockup's middle, cut to the card's padding. */
 function paintFooter(ctx: CanvasRenderingContext2D, logo: HTMLImageElement | null): void {
   const footTop = CARD.y + CARD.h - 85;
   line(ctx, CARD.x, CARD.x + CARD.w, footTop);
@@ -159,7 +159,8 @@ function paintFooter(ctx: CanvasRenderingContext2D, logo: HTMLImageElement | nul
     logoW = Math.min(400, ctx.measureText('QuarterScore').width);
     text(ctx, 'QuarterScore', { x: LEFT, y: footTop + 54 }, { font, color: C.ink, align: 'left', max: 400 });
   }
-  text(ctx, 'quarterscore.com', { x: LEFT + logoW + 20, y: footTop + 48 }, { font: `500 18px ${MONO}`, color: C.muted, align: 'left', max: 300 });
+  const lineX = LEFT + logoW + 20;
+  text(ctx, 'Run your own free board at quarterscore.com', { x: lineX, y: footTop + 48 }, { font: `500 18px ${MONO}`, color: C.muted, align: 'left', max: RIGHT - lineX });
 }
 
 function scoreText(away: number, home: number, ink: string, muted: string): Part[] {

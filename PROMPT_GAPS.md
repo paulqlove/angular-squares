@@ -67,3 +67,16 @@ Review periodically and promote useful entries into CLAUDE.md.
 > Each change gets its own `claude/<topic>` branch off the latest main, one PR per branch. Before force-pushing or resetting any branch, list PRs with that head branch (state all) and don't touch it if one is open.
 
 **Status:** Open
+
+---
+
+### 2026-12-02 — Cloud sessions can't load the site to screenshot it
+
+**What went wrong:** I planned to screenshot the live game page and TV view with `scripts/screenshot.mjs` first (ux-rules rule 12). In the cloud sandbox, Chromium can't reach quarterscore.com, the preview channels or Firebase, so the game page and TV view never load there. Only pages with no live data (like the winners picture, drawn from a local bundle) can be shot locally.
+
+**Assumption made:** That the screenshot script works on live and preview URLs in any session.
+
+**Suggested CLAUDE.md addition:**
+> In a cloud session the sandbox can't reach quarterscore.com, preview channels or Firebase, so `scripts/screenshot.mjs` only works on a local build for pages that need no live data. For the game page, dashboard and TV view, check the PR preview in the cloud browser instead, and say so in the PR.
+
+**Status:** Open

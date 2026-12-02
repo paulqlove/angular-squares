@@ -66,6 +66,13 @@
         </section>
       }
 
+      <!-- Players only: a quiet way to start a board of their own. Hosts already run one. -->
+      @if (!state.isHost()) {
+        <p class="px-3">
+          <a routerLink="/create" class="inline-flex min-h-11 items-center gap-1.5 text-sm text-qs-muted underline-offset-4 hover:text-qs-ink hover:underline">Run your own board, free <span aria-hidden="true">→</span></a>
+        </p>
+      }
+
       <!-- Alert notifications -->
       @if (ui.showAlert) {
         <div
