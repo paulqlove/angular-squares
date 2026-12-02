@@ -264,11 +264,11 @@ export const MARKETING_PAGES: Record<string, MarketingPage> = {
     id: 'super-bowl-squares',
     path: '/super-bowl-squares',
     title: 'Super Bowl Squares 2027: Free Online Board and Rules — QuarterScore',
-    description: 'Free Super Bowl squares for February 14, 2027. Make a 100, 50 or 25 square board before the teams are set, share one link, and see who wins each quarter.',
+    description: 'Free Super Bowl LXI squares for February 14, 2027. Make a 100, 50 or 25 square board before the teams are set, share one link, and see who wins each quarter.',
     h1: 'Super Bowl squares 2027',
     notice: 'QuarterScore is not affiliated with, endorsed by, or sponsored by the NFL, NBA, or NCAA. Team and event names are used only to describe the games.',
     eyebrow: 'Super Bowl LXI',
-    lede: 'Make the board before either team is known. Add the team names when the matchup is announced and keep the same link. It is free, and players do not need an account.',
+    lede: 'Super Bowl squares is a 10 by 10 grid. Friends claim squares, the digits 0 to 9 are drawn for each team, and the last digit of each score at the end of every quarter picks the winning square. Make the board here before either team is known and keep the same link. It is free, and players do not need an account.',
     heroHtml: pageFacts([['Date', 'Sunday, February 14, 2027'], ['Kickoff', '6:30 p.m. ET'], ['Venue', 'SoFi Stadium, Inglewood']]),
     published: '2026-11-01',
     sections: [
@@ -315,6 +315,19 @@ export const MARKETING_PAGES: Record<string, MarketingPage> = {
         ]
       },
       {
+        heading: 'Super Bowl squares winning numbers, last five games',
+        paragraphs: [
+          'These are the winning digit pairs at the end of the first quarter, halftime, the third quarter and the final score, from ESPN’s box scores.'
+        ],
+        bullets: [
+          'Super Bowl LX, 2026, Seahawks 29, Patriots 13: 3 and 0, 9 and 0, 2 and 0, 9 and 3.',
+          'Super Bowl LIX, 2025, Eagles 40, Chiefs 22: 7 and 0, 4 and 0, 4 and 6, 0 and 2.',
+          'Super Bowl LVIII, 2024, Chiefs 25, 49ers 22 in overtime: 0 and 0, 3 and 0, 3 and 0, 5 and 2. Without overtime, the final square was 9 and 9.',
+          'Super Bowl LVII, 2023, Chiefs 38, Eagles 35: 7 and 7, 4 and 4, 1 and 7, 8 and 5.',
+          'Super Bowl LVI, 2022, Rams 23, Bengals 20: 7 and 3, 3 and 0, 6 and 0, 3 and 0.'
+        ]
+      },
+      {
         heading: 'Print a paper Super Bowl squares board',
         paragraphs: [
           'Want paper on the wall too? The [printable Super Bowl squares template](/printable-football-squares) is a blank 100-square grid to print or download. Write names first, then draw the numbers.'
@@ -330,7 +343,7 @@ export const MARKETING_PAGES: Record<string, MarketingPage> = {
       {
         heading: 'Rules to post early',
         paragraphs: [
-          'Write down what you will do with overtime, with a square nobody claimed, and with a quarter that ends on the same digits as the one before. The how-to-play page is the short version you can send with the link.',
+          'Write down what you will do with overtime, with a square nobody claimed, and with a quarter that ends on the same digits as the one before. [How to play](/how-to-play) is the short version you can send with the link.',
           'Want practice before February? [NFL squares](/nfl-squares) runs the same board for any regular-season or playoff game.'
         ]
       }
@@ -359,6 +372,14 @@ export const MARKETING_PAGES: Record<string, MarketingPage> = {
       {
         question: 'Does overtime count toward the final square?',
         answer: 'Most groups count overtime toward the final score, so the last square uses the score at the end of the game. Post your rule on the board before kickoff.'
+      },
+      {
+        question: 'What if not every square is claimed?',
+        answer: 'You can still play. If a quarter lands on a square nobody claimed, the host’s rule moves those points: into the final quarter, or shared across the other quarters. QuarterScore does it for you. A 50 or 25 square board fills faster for a small group.'
+      },
+      {
+        question: 'Do you need to know football to play Super Bowl squares?',
+        answer: 'No. You claim a square and the drawn digits decide the rest. Anyone at the party can follow along by checking the score at the end of each quarter.'
       }
     ],
     related: [
