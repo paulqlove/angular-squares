@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, effect, ElementRef, HostListener, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { heroShare } from '@ng-icons/heroicons/outline';
 import { AdSlotComponent } from '../../components/ui/ad-slot/ad-slot.component';
@@ -52,6 +52,7 @@ import { SquarePickerService } from './services/square-picker.service';
     PaymentDialogComponent,
     PlayersSectionComponent,
     ProfileMenuComponent,
+    RouterLink,
     SeasonPassesDialogComponent,
     WinnersAndPayoutsComponent,
     YourGamesMenuComponent
