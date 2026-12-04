@@ -1,4 +1,4 @@
-import { BINGO_FREE, BINGO_ITEMS, PROP_QUESTIONS, bingoCard } from './party-games';
+import { BINGO_FREE, BINGO_ITEMS, MORE_GAMES, NON_FAN_IDEAS, PROP_QUESTIONS, bingoCard } from './party-games';
 
 describe('bingoCard', () => {
   it('has 25 cells with the free square in the middle', () => {
@@ -34,5 +34,18 @@ describe('BINGO_ITEMS', () => {
   it('has no repeats and enough for a card', () => {
     expect(new Set(BINGO_ITEMS).size).toBe(BINGO_ITEMS.length);
     expect(BINGO_ITEMS.length).toBeGreaterThanOrEqual(24);
+  });
+});
+
+describe('game count', () => {
+  it('adds up to the 15 games the page title promises', () => {
+    const listed = NON_FAN_IDEAS.length + MORE_GAMES.reduce((sum, group) => sum + group.ideas.length, 0);
+    const ownSections = 3; // squares, the prop sheet and commercial bingo
+    expect(ownSections + listed).toBe(15);
+  });
+
+  it('has no game listed twice', () => {
+    const names = [...NON_FAN_IDEAS, ...MORE_GAMES.flatMap(group => group.ideas)].map(idea => idea.name);
+    expect(new Set(names).size).toBe(names.length);
   });
 });

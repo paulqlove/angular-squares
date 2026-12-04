@@ -5,6 +5,8 @@ import { SeoService } from '../../core/services/seo.service';
 import { PageCta, RelatedLink } from './marketing-pages';
 import {
   BINGO_FREE,
+  MORE_GAMES,
+  NON_FAN_IDEAS,
   PARTY_FAQS,
   PRINT_CARD_COUNT,
   PROP_QUESTIONS,
@@ -105,7 +107,7 @@ const FIRST_PRINT_SEEDS = Array.from({ length: PRINT_CARD_COUNT }, (_, index) =>
   template: `
     <app-reading-page [breadcrumbs]="breadcrumbs">
       <app-reading-header eyebrow="Super Bowl LXI" title="Super Bowl party games and ideas 2027"
-        lede="Party games and ideas for the whole room on February 14: squares, a prop sheet, commercial bingo and easy ideas for guests who came for the snacks. All free, all printable, all for points.">
+        lede="The best Super Bowl party games are squares, a prop sheet and commercial bingo: one for the whole game, one before kickoff, one for the ads. All three are free and printable, with 12 more ideas for kids and non-fans on February 14.">
         <nav hero aria-label="Games on this page" class="no-print">
           <p class="qs-label text-qs-muted">The games</p>
           <ol class="mt-3 divide-y divide-qs-line border-y border-qs-line">
@@ -200,12 +202,22 @@ const FIRST_PRINT_SEEDS = Array.from({ length: PRINT_CARD_COUNT }, (_, index) =>
 
       <app-reading-section class="no-print" heading="Party ideas for people who don’t watch football" headingId="non-fan-games">
         <ul class="space-y-3">
-          <li><strong class="text-qs-ink">Halftime picks:</strong> before the show, everyone writes down the opening song, how many outfits the headliner wears and whether a guest shows up. Closest guesses win.</li>
-          <li><strong class="text-qs-ink">Ad ballot:</strong> rate every commercial from 1 to 5 in a shared note. Crown the night’s best ad after the final whistle.</li>
-          <li><strong class="text-qs-ink">Snack draft:</strong> before kickoff, each guest drafts three dishes from the table. The first person whose three dishes are empty wins.</li>
-          <li><strong class="text-qs-ink">Timeout trivia:</strong> read three questions at each timeout, on any topic. Keep a running score on a napkin.</li>
-          <li><strong class="text-qs-ink">Kids’ squares:</strong> a 25-square board gives each kid several squares, so everyone has a shot every quarter.</li>
+          @for (idea of nonFanIdeas; track idea.name) {
+            <li><strong class="text-qs-ink">{{ idea.name }}:</strong> {{ idea.rules }}</li>
+          }
         </ul>
+      </app-reading-section>
+
+      <app-reading-section class="no-print" heading="More Super Bowl party games" headingId="more-games">
+        <p>Grouped by when you play them. Keep one points total across every game and crown a party champion after the final whistle.</p>
+        @for (group of moreGames; track group.heading) {
+          <h3 class="!mt-8 text-lg font-semibold leading-snug text-qs-ink">{{ group.heading }}</h3>
+          <ul class="space-y-3">
+            @for (idea of group.ideas; track idea.name) {
+              <li><strong class="text-qs-ink">{{ idea.name }}:</strong> {{ idea.rules }}</li>
+            }
+          </ul>
+        }
       </app-reading-section>
 
       <app-reading-section class="no-print" heading="Questions people ask" headingId="faq">
@@ -244,8 +256,11 @@ export class PartyGamesComponent {
     { id: 'squares', label: 'Super Bowl squares' },
     { id: 'prop-sheet', label: 'Printable prop sheet' },
     { id: 'commercial-bingo', label: 'Commercial bingo' },
-    { id: 'non-fan-games', label: 'Ideas for non-fans' }
+    { id: 'non-fan-games', label: 'Ideas for non-fans' },
+    { id: 'more-games', label: 'More games, kids included' }
   ];
+  public readonly moreGames = MORE_GAMES;
+  public readonly nonFanIdeas = NON_FAN_IDEAS;
   public readonly path = PATH;
   public readonly printCount = PRINT_CARD_COUNT;
   public readonly props = PROP_QUESTIONS;
@@ -270,8 +285,8 @@ export class PartyGamesComponent {
 
   constructor() {
     this.seo.apply({
-      title: 'Super Bowl Party Games and Ideas 2027: Free Printables — QuarterScore',
-      description: 'Free Super Bowl party games and ideas for 2027: an online squares board, a printable prop sheet, commercial bingo cards and easy party ideas for people who don’t watch football.',
+      title: '15 Super Bowl Party Games and Ideas 2027: Free Printables — QuarterScore',
+      description: 'Free Super Bowl party games and ideas for 2027: an online squares board, a printable prop sheet, commercial bingo cards, games for kids and easy ideas for people who don’t watch football.',
       path: PATH,
       headline: 'Super Bowl party games and ideas 2027',
       published: '2026-11-18',
