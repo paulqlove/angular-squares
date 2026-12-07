@@ -478,11 +478,11 @@ export const MARKETING_PAGES: Record<string, MarketingPage> = {
   'nfl-squares': {
     id: 'nfl-squares',
     path: '/nfl-squares',
-    title: 'NFL Squares: Free Online Board for Any Game — QuarterScore',
-    description: 'Free NFL squares for any game this season. Pick 100, 50 or 25 squares, share one link, and see who wins each quarter. Rules, best numbers and FAQ.',
+    title: 'NFL Squares: Free Football Squares Board for Any Game — QuarterScore',
+    description: 'Free NFL squares for any game this season. Run a football squares board with 100, 50 or 25 squares, share one link, and see who wins each quarter. Rules, best numbers and FAQ.',
     h1: 'NFL squares for any game',
     eyebrow: 'Any week of the season',
-    lede: 'The same 10 by 10 board works for a Thursday game, a Sunday slate, or a one-off with friends. Pick the game, share the link, and draw the numbers when the squares are claimed.',
+    lede: 'The same 10 by 10 football squares board works for a Thursday game, a Sunday slate, or a one-off with friends. Pick the game, share the link, and draw the numbers when the squares are claimed.',
     published: '2026-11-01',
     sections: [
       {
