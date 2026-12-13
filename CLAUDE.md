@@ -112,6 +112,8 @@ users/{userId}/games/{gameId}/
   createdAt, name
 users/{userId}/seasonWelcomeSeen: true  (the Season Pass host closed the dashboard's one-time welcome dialog)
 
+activeBoards/{uid}: gameId  (a free host's one active board; set in the same write as the create, never cleared; rules in database.rules.notes.md)
+
 groupLists/{ownerId}/  ungrouped (write-once key), groups/{groupId}: { name, createdAt }  (owner + co-hosts read)
 coHosts/{ownerId}/{uid}: true  (owner writes when assigning a co-host)
 openLists/{listId}/{boardId}: ownerId  (shown boards; read one list by key, never listable)
