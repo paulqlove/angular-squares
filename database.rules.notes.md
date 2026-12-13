@@ -1,25 +1,34 @@
 # Realtime Database rules — one active board
 
-Free hosts are limited to one active board in the client (`GameService.assertUnderFreeBoardLimit` and `createGame`). These rules are the best effort the Realtime Database language can express. They do not read, delete, or rewrite existing `games/{gameId}` records.
+Free hosts are limited to one active board in the client (`EntitlementService.assertUnderFreeBoardLimit` and `createGame`) and, as a floor, in these rules. They do not read, delete, or rewrite existing `games/{gameId}` records.
 
 ## What the rule enforces
 
-Creating a new `games/{gameId}` node is denied when `users/{uid}/activeBoardId` already points at a game that still exists and either:
+A free host's one slot lives at `activeBoards/{uid}` (a game id). It sits outside `users/{uid}`, so the owner's write on their own user node can't clear it.
 
-- has an `espnEventId` (a linked game), or
-- has no `espnEventId` and `createdAt` is within 48 hours (`172800000` ms).
+Creating a new `games/{gameId}` node needs all of these:
 
-`now` is milliseconds. A missing slot, a slot whose game was deleted, or an unlinked game older than 48 hours still allows the create. Updates by the owner or payment manager are unchanged. Accounts with no `activeBoardId` (every board created before this client) can still create, so current apps and grandfathered boards keep working.
+- a signed-in account that isn't anonymous (guests can't create),
+- an id in the app's format: 6 characters from `A-H J-N P-Z 2-9` (what `generateGameId` makes),
+- `ownerId` equal to the creator,
+- a `createdAt`, which must be within 10 minutes of server time (`now`). The app writes `serverTimestamp()`. After the create, `createdAt` can't change or be removed,
+- the same write must point `activeBoards/{uid}` at the new game, unless the host is an admin or has a live Season Pass (paid or gifted).
 
-The new client writes `activeBoardId` only after it creates a board. It removes that field only after a read-only check says the host has no active board. It never writes a final flag onto the game.
+`activeBoards/{uid}` can only be written by that user (or an admin), only to a game they own, and never deleted. It can move to a new game only when the old one:
+
+- is the same game, or
+- was deleted, or
+- has a `createdAt` older than 48 hours (`172800000` ms).
+
+Pass holders and admins can move it at any time.
+
+Accounts with no slot yet (everyone, right after this ships) get one create without the slot check, and that create sets the slot. `users/{uid}/activeBoardId` is still accepted from older app versions but nothing reads it any more.
 
 ## What a rule cannot express
 
-- Rules cannot query every `games` node owned by `auth.uid`, so they cannot count grandfathered boards that never set `activeBoardId`.
-- Whether a linked game is final lives on the public scoreboard, not in this database. A linked slot stays locked until the client removes `activeBoardId` after it sees a final result. This change does not store that result on the game.
-- `users/{uid}` already grants the owner `.write`. A child rule cannot revoke that, and `.validate` does not run on delete, so the owner can clear `activeBoardId`. The game-create rule only helps while the slot is still set.
-
-The client check is the limit players and hosts actually hit. The rule stops a second create that forgets to clear a still-active slot.
+- Whether a linked game is final lives on the public scoreboard, not in this database (only the undeployed `syncEspnScores` function writes `espnLive`). So the rule frees the slot at 48 hours or on delete, linked or not. The client still holds a linked board as active until the game is final. A free host whose linked game finished inside 48 hours has to wait out the 48 hours, or delete the board, before the next create.
+- The one-counted-game-per-season cap (`seasonGames`) is checked in the client only. Rules can't count a host's games, so enforcing it needs a Cloud Function that does the create.
+- Rules can't stop someone making several real accounts.
 
 ## upgradeViews
 

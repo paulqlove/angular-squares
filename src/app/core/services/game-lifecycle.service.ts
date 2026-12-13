@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { get, increment, ref, remove, set, update } from 'firebase/database';
+import { get, increment, ref, serverTimestamp, set, update } from 'firebase/database';
 import { DEFAULT_EMPTY_QUARTER_RULE, EmptyQuarterRule, QuarterSplit } from '../plans';
 import { BoardSize, GameData, SportType, getBoardDimensions } from '../utils/game-data';
 import { generateGameId, isLinkableEspnId } from '../utils/game-parse';
@@ -41,9 +41,6 @@ export class GameLifecycleService {
     if (!this.database.isBrowser) throw new Error('Cannot create game on server');
     if (this.authService.blockPreviewWrite()) throw new Error('Preview only');
     await this.entitlements.assertUnderFreeBoardLimit(ownerId);
-    // Drop a stale slot only after the read-only check says nothing is active.
-    // Existing game nodes are not modified.
-    await remove(ref(this.database.db, `users/${ownerId}/activeBoardId`));
     const gameId = generateGameId();
 
     const openListId = await this.boardSettings.ungroupedKey(ownerId).catch(() => undefined);
@@ -83,10 +80,13 @@ export class GameLifecycleService {
       ...(openListId ? { openListId } : {})
     };
 
-    // A co-host's email is saved where only the owner (and that email's account) can read it, in the same write.
+    // The server sets createdAt and the board takes the host's one active-board slot in the same write,
+    // so the rules can hold free hosts to one board at a time. A co-host's email is saved where only the
+    // owner (and that email's account) can read it.
     const email = managerEmail?.trim();
     await update(ref(this.database.db), {
-      [`games/${gameId}`]: defaultGameData,
+      [`games/${gameId}`]: { ...defaultGameData, createdAt: serverTimestamp() },
+      [`activeBoards/${ownerId}`]: gameId,
       ...(email ? { [`gameCoHosts/${ownerId}/${gameId}`]: email } : {})
     });
 
@@ -101,13 +101,6 @@ export class GameLifecycleService {
       // The board already exists. A failed index write is repaired when the
       // owner next opens the dashboard or the game.
       await this.liveGameIndex.ensureLiveGameIndex(gameId, espnEventId, espnSport || 'nfl').catch(() => {});
-    }
-
-    try {
-      await set(ref(this.database.db, `users/${ownerId}/activeBoardId`), gameId);
-    } catch (error) {
-      // The board exists. The client-side count still enforces the limit.
-      console.warn('[GameService] Active board slot was not saved', error);
     }
 
     await this.bumpUsage(ownerId, 'gamesCreated');

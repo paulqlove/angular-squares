@@ -24,6 +24,10 @@ const db = (ctx: RulesTestContext) => ctx.database();
 const write = (ctx: RulesTestContext, updates: Record<string, unknown>) => db(ctx).ref().update(updates);
 const set = (ctx: RulesTestContext, path: string, value: unknown) => db(ctx).ref(path).set(value);
 const read = (ctx: RulesTestContext, path: string) => db(ctx).ref(path).get();
+const NEW = 'NEWBRD';
+// Creates a board the way the app does: the game and the host's active-board slot in one write.
+const create = (ctx: RulesTestContext, uid: string, extra: Record<string, unknown> = {}, id = NEW) =>
+  write(ctx, { [`games/${id}`]: baseGame({ ownerId: uid, ...extra }), [`activeBoards/${uid}`]: id });
 
 function baseGame(extra: Record<string, unknown> = {}) {
   return {
@@ -81,13 +85,58 @@ describe('reading games', () => {
   });
 
   it('a signed-out visitor cannot create a game', async () => {
-    await assertFails(set(visitor(), 'games/new001', baseGame({ ownerId: 'nobody' })));
+    await assertFails(create(visitor(), 'nobody'));
   });
 });
 
 describe('creating games', () => {
-  it('a signed-in host can create a new game', async () => {
-    await assertSucceeds(set(env.authenticatedContext('host'), 'games/new001', baseGame({ ownerId: 'host' })));
+  const host = () => env.authenticatedContext('host');
+
+  it('a signed-in host can create a new game and claim their active-board slot', async () => {
+    await assertSucceeds(create(host(), 'host'));
+  });
+
+  it('a host cannot create a game without claiming their active-board slot', async () => {
+    await assertFails(set(host(), `games/${NEW}`, baseGame({ ownerId: 'host' })));
+  });
+
+  it('a host cannot create a game owned by someone else', async () => {
+    await assertFails(write(host(), { [`games/${NEW}`]: baseGame({ ownerId: 'owner' }), 'activeBoards/host': NEW }));
+  });
+
+  it('a guest cannot create a game', async () => {
+    await assertFails(create(guest(), 'guest'));
+  });
+
+  it('a game id must be one the app makes', async () => {
+    await assertFails(create(host(), 'host', {}, 'QSHOST'));
+    await assertFails(create(host(), 'host', {}, 'new001'));
+    await assertFails(create(host(), 'host', {}, 'TOOLONG7'));
+  });
+
+  it('a new game must be dated now, not backdated or set in the future', async () => {
+    await assertFails(create(host(), 'host', { createdAt: 0 }));
+    await assertFails(create(host(), 'host', { createdAt: Date.UTC(2026, 1, 2) }));
+    await assertFails(create(host(), 'host', { createdAt: Date.now() - 49 * HOUR }));
+    await assertFails(create(host(), 'host', { createdAt: Date.now() + 49 * HOUR }));
+    await assertFails(create(host(), 'host', { createdAt: 'yesterday' }));
+  });
+
+  it('a new game must have a date', async () => {
+    const { createdAt, ...undated } = baseGame({ ownerId: 'host' });
+    await assertFails(write(host(), { [`games/${NEW}`]: undated, 'activeBoards/host': NEW }));
+  });
+
+  it('a new game dated by the server is accepted', async () => {
+    await assertSucceeds(write(host(), {
+      [`games/${NEW}`]: baseGame({ ownerId: 'host', createdAt: { '.sv': 'timestamp' } }),
+      'activeBoards/host': NEW
+    }));
+  });
+
+  it('a game date cannot be changed after it is made', async () => {
+    await assertFails(set(owner(), `${G}/createdAt`, Date.now() - 49 * HOUR));
+    await assertFails(set(owner(), `${G}/createdAt`, null));
   });
 
   it('a player cannot overwrite an existing game they do not own', async () => {
@@ -96,68 +145,99 @@ describe('creating games', () => {
 
   it('a host cannot create a second board while their linked board is active', async () => {
     await seed({
-      'games/live01': baseGame({ ownerId: 'host', espnEventId: '401' }),
-      'users/host/activeBoardId': 'live01'
+      'games/LIVE01': baseGame({ ownerId: 'host', espnEventId: '401' }),
+      'activeBoards/host': 'LIVE01'
     });
-    await assertFails(set(env.authenticatedContext('host'), 'games/new001', baseGame({ ownerId: 'host' })));
-  });
-
-  it('an admin can create a second board while their linked board is active', async () => {
-    await seed({
-      'games/live01': baseGame({ ownerId: 'host', espnEventId: '401' }),
-      'users/host/activeBoardId': 'live01',
-      'admins/host': true
-    });
-    await assertSucceeds(set(env.authenticatedContext('host'), 'games/new001', baseGame({ ownerId: 'host' })));
-  });
-
-  it('a host with an active pass can create a second board while their linked board is active', async () => {
-    await seed({
-      'games/live01': baseGame({ ownerId: 'host', espnEventId: '401' }),
-      'users/host/activeBoardId': 'live01',
-      'entitlements/host': { plan: 'week', expiresAt: Date.now() + HOUR }
-    });
-    await assertSucceeds(set(env.authenticatedContext('host'), 'games/new001', baseGame({ ownerId: 'host' })));
-  });
-
-  it('a host with an expired pass cannot create a second board while their linked board is active', async () => {
-    await seed({
-      'games/live01': baseGame({ ownerId: 'host', espnEventId: '401' }),
-      'users/host/activeBoardId': 'live01',
-      'entitlements/host': { plan: 'week', expiresAt: Date.now() - HOUR }
-    });
-    await assertFails(set(env.authenticatedContext('host'), 'games/new001', baseGame({ ownerId: 'host' })));
-  });
-
-  it('nobody can make themselves an admin from the app', async () => {
-    await assertFails(set(env.authenticatedContext('host'), 'admins/host', true));
-  });
-
-  it('a user can read only their own admin flag', async () => {
-    await seed({ 'admins/host': true });
-    await assertSucceeds(read(env.authenticatedContext('host'), 'admins/host'));
-    await assertFails(read(env.authenticatedContext('player'), 'admins/host'));
+    await assertFails(create(host(), 'host'));
   });
 
   it('a host cannot create a second board within 48 hours of an unlinked one', async () => {
     await seed({
-      'games/free01': baseGame({ ownerId: 'host', createdAt: Date.now() - HOUR }),
-      'users/host/activeBoardId': 'free01'
+      'games/FREE01': baseGame({ ownerId: 'host', createdAt: Date.now() - HOUR }),
+      'activeBoards/host': 'FREE01'
     });
-    await assertFails(set(env.authenticatedContext('host'), 'games/new001', baseGame({ ownerId: 'host' })));
+    await assertFails(create(host(), 'host'));
+  });
+
+  it('a host cannot free their slot by clearing or repointing it', async () => {
+    await seed({
+      'games/FREE01': baseGame({ ownerId: 'host', createdAt: Date.now() - HOUR }),
+      'games/OTHER2': baseGame({ ownerId: 'host', createdAt: Date.now() - HOUR }),
+      'activeBoards/host': 'FREE01'
+    });
+    await assertFails(set(host(), 'activeBoards/host', null));
+    await assertFails(set(host(), 'activeBoards/host', 'OTHER2'));
+    await assertFails(set(host(), 'activeBoards/host', 'GONE99'));
+  });
+
+  it('a host cannot point their slot at someone else\'s game, or write another host\'s slot', async () => {
+    await assertFails(set(host(), 'activeBoards/host', GAME));
+    await seed({ 'games/FREE01': baseGame({ ownerId: 'host' }) });
+    await assertFails(set(owner(), 'activeBoards/host', 'FREE01'));
+  });
+
+  it('a host can read their own slot but not another host\'s', async () => {
+    await seed({ 'activeBoards/host': 'FREE01' });
+    await assertSucceeds(read(host(), 'activeBoards/host'));
+    await assertFails(read(owner(), 'activeBoards/host'));
   });
 
   it('a host can create a new board once their unlinked board is older than 48 hours', async () => {
     await seed({
-      'games/free01': baseGame({ ownerId: 'host', createdAt: Date.now() - 49 * HOUR }),
-      'users/host/activeBoardId': 'free01'
+      'games/FREE01': baseGame({ ownerId: 'host', createdAt: Date.now() - 49 * HOUR }),
+      'activeBoards/host': 'FREE01'
     });
-    await assertSucceeds(set(env.authenticatedContext('host'), 'games/new001', baseGame({ ownerId: 'host' })));
+    await assertSucceeds(create(host(), 'host'));
   });
 
   it('a host can create a new board when their active board was deleted', async () => {
-    await seed({ 'users/host/activeBoardId': 'gone01' });
-    await assertSucceeds(set(env.authenticatedContext('host'), 'games/new001', baseGame({ ownerId: 'host' })));
+    await seed({ 'activeBoards/host': 'GONE01' });
+    await assertSucceeds(create(host(), 'host'));
+  });
+
+  it('a host can delete their own active board', async () => {
+    await seed({
+      'games/FREE01': baseGame({ ownerId: 'host', createdAt: Date.now() - HOUR }),
+      'activeBoards/host': 'FREE01'
+    });
+    await assertSucceeds(set(host(), 'games/FREE01', null));
+  });
+
+  it('an admin can create a second board while their linked board is active', async () => {
+    await seed({
+      'games/LIVE01': baseGame({ ownerId: 'host', espnEventId: '401' }),
+      'activeBoards/host': 'LIVE01',
+      'admins/host': true
+    });
+    await assertSucceeds(create(host(), 'host'));
+  });
+
+  it('a host with an active pass can create a second board while their linked board is active', async () => {
+    await seed({
+      'games/LIVE01': baseGame({ ownerId: 'host', espnEventId: '401' }),
+      'activeBoards/host': 'LIVE01',
+      'entitlements/host': { plan: 'week', expiresAt: Date.now() + HOUR }
+    });
+    await assertSucceeds(create(host(), 'host'));
+  });
+
+  it('a host with an expired pass cannot create a second board while their linked board is active', async () => {
+    await seed({
+      'games/LIVE01': baseGame({ ownerId: 'host', espnEventId: '401' }),
+      'activeBoards/host': 'LIVE01',
+      'entitlements/host': { plan: 'week', expiresAt: Date.now() - HOUR }
+    });
+    await assertFails(create(host(), 'host'));
+  });
+
+  it('nobody can make themselves an admin from the app', async () => {
+    await assertFails(set(host(), 'admins/host', true));
+  });
+
+  it('a user can read only their own admin flag', async () => {
+    await seed({ 'admins/host': true });
+    await assertSucceeds(read(host(), 'admins/host'));
+    await assertFails(read(env.authenticatedContext('player'), 'admins/host'));
   });
 });
 
@@ -766,22 +846,22 @@ describe('gifted Season Pass', () => {
 
   it('a gifted host can create a second board while their linked board is active', async () => {
     await seed({
-      'games/live01': baseGame({ ownerId: 'owner', espnEventId: '401' }),
-      'users/owner/activeBoardId': 'live01'
+      'games/LIVE01': baseGame({ ownerId: 'owner', espnEventId: '401' }),
+      'activeBoards/owner': 'LIVE01'
     });
     await gift();
-    await assertSucceeds(set(gifted(), 'games/new001', baseGame({ ownerId: 'owner' })));
+    await assertSucceeds(create(gifted(), 'owner'));
   });
 
   it('an expired or unverified gift does not lift the board limit', async () => {
     await seed({
-      'games/live01': baseGame({ ownerId: 'owner', espnEventId: '401' }),
-      'users/owner/activeBoardId': 'live01'
+      'games/LIVE01': baseGame({ ownerId: 'owner', espnEventId: '401' }),
+      'activeBoards/owner': 'LIVE01'
     });
     await gift(Date.now() - HOUR);
-    await assertFails(set(gifted(), 'games/new001', baseGame({ ownerId: 'owner' })));
+    await assertFails(create(gifted(), 'owner'));
     await gift();
-    await assertFails(set(gifted('owner', false), 'games/new001', baseGame({ ownerId: 'owner' })));
+    await assertFails(create(gifted('owner', false), 'owner'));
   });
 
   it('a gifted owner can set a quarter split; a gift for another email does not count', async () => {
@@ -845,11 +925,11 @@ describe('emptyQuarterRule', () => {
   });
 
   it('a new game can be created with a rule', async () => {
-    await assertSucceeds(set(env.authenticatedContext('host'), 'games/new001', baseGame({ ownerId: 'host', emptyQuarterRule: 'final' })));
+    await assertSucceeds(create(env.authenticatedContext('host'), 'host', { emptyQuarterRule: 'final' }));
   });
 
   it('a new game cannot be created with a bad rule', async () => {
-    await assertFails(set(env.authenticatedContext('host'), 'games/new001', baseGame({ ownerId: 'host', emptyQuarterRule: 'refund' })));
+    await assertFails(create(env.authenticatedContext('host'), 'host', { emptyQuarterRule: 'refund' }));
   });
 });
 
@@ -1423,8 +1503,8 @@ describe('gameCoHosts: a game\'s co-host email, hidden from everyone but the own
   it('a new game and its co-host email go in one write, and deleting the game clears it in one write', async () => {
     await seed({ 'entitlements/owner': null });
     const fresh = { ...baseGame({ managerId: '' }), squares: {}, playerUserIds: {}, playerColors: {}, paidPlayers: [] };
-    await assertSucceeds(write(owner(), { 'games/game05': fresh, 'gameCoHosts/owner/game05': 'kim@example.com' }));
-    await assertSucceeds(write(owner(), { 'games/game05': null, 'gameCoHosts/owner/game05': null }));
+    await assertSucceeds(write(owner(), { 'games/GAMEKP': fresh, 'activeBoards/owner': 'GAMEKP', 'gameCoHosts/owner/GAMEKP': 'kim@example.com' }));
+    await assertSucceeds(write(owner(), { 'games/GAMEKP': null, 'gameCoHosts/owner/GAMEKP': null }));
   });
 });
 
