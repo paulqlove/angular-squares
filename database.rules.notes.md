@@ -24,11 +24,9 @@ Pass holders and admins can move it at any time.
 
 `users/{uid}/activeBoardId` is still accepted from older app versions but nothing reads it any more.
 
-### Phase 1: legacy create (temporary)
+### Older app builds
 
-So the rules can deploy before the new app, a create may also skip the slot when the write leaves `activeBoards/{uid}` unchanged and that slot is empty, points at a deleted board, or points at a board over 48 hours old. That is the write the app on main made before PR 438. Dates, ids, owner and the guest block still apply to it.
-
-While this branch exists, the free limit isn't enforced for anyone who never takes a slot (a script can keep using the old write). Once the new app has been live for a day, remove it: in the games `$gameId` `.write`, delete the clause that starts `|| (newData.parent().parent().child('activeBoards').child(auth.uid).val() == root.child('activeBoards').child(auth.uid).val()` through its closing `)`, flip the two tests marked PHASE 2, and redeploy.
+Every free create must take the slot in the same write. App builds from before PR 438 didn't, so a tab left open from before then gets a refused create until it reloads. Pass holders and admins are not affected.
 
 ### Guest block (product decision)
 

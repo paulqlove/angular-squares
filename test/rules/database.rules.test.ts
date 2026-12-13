@@ -242,11 +242,10 @@ describe('creating games', () => {
   });
 });
 
-// The app live on main today creates a board without the activeBoards slot: it clears
-// users/{uid}/activeBoardId, writes the game (and co-host email) in one update, then sets
-// users/{uid}/activeBoardId. These rules must accept that until the new app is merged.
-// PHASE 2: when the legacy create branch is removed from the rules, flip the first two tests to assertFails.
-describe('creating games from the app live on main (legacy write shape)', () => {
+// Older app builds (before PR 438) created a board without the activeBoards slot: they cleared
+// users/{uid}/activeBoardId, wrote the game in one update, then set users/{uid}/activeBoardId.
+// Phase 2 removed the rule that let free hosts keep doing that; a stale tab now has to reload.
+describe('creating games with the old write shape (no slot)', () => {
   const host = () => env.authenticatedContext('host');
   const legacyCreate = async (ctx: RulesTestContext, uid: string, extra: Record<string, unknown> = {}) => {
     await set(ctx, `users/${uid}/activeBoardId`, null);
@@ -254,16 +253,16 @@ describe('creating games from the app live on main (legacy write shape)', () => 
     await set(ctx, `users/${uid}/activeBoardId`, NEW);
   };
 
-  it('a free host with no slot can still create a board', async () => {
-    await assertSucceeds(legacyCreate(host(), 'host'));
+  it('a free host with no slot cannot create a board', async () => {
+    await assertFails(legacyCreate(host(), 'host'));
   });
 
-  it('a free host whose slot board was deleted or is 48 hours old can still create', async () => {
+  it('a free host whose slot board was deleted or is 48 hours old must take the slot to create', async () => {
     await seed({ 'activeBoards/host': 'GONE01' });
-    await assertSucceeds(legacyCreate(host(), 'host'));
+    await assertFails(legacyCreate(host(), 'host'));
     await env.clearDatabase();
     await seed({ 'games/FREE01': baseGame({ ownerId: 'host', createdAt: Date.now() - 49 * HOUR }), 'activeBoards/host': 'FREE01' });
-    await assertSucceeds(legacyCreate(host(), 'host'));
+    await assertFails(legacyCreate(host(), 'host'));
   });
 
   it('a Season Pass host can still create while their slot board is active', async () => {
