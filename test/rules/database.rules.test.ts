@@ -96,7 +96,8 @@ describe('creating games', () => {
     await assertSucceeds(create(host(), 'host'));
   });
 
-  it('a host cannot create a game without claiming their active-board slot', async () => {
+  it('a host cannot create a game without claiming their slot while their slot board is active', async () => {
+    await seed({ 'games/FREE01': baseGame({ ownerId: 'host', createdAt: Date.now() - HOUR }), 'activeBoards/host': 'FREE01' });
     await assertFails(set(host(), `games/${NEW}`, baseGame({ ownerId: 'host' })));
   });
 
@@ -238,6 +239,55 @@ describe('creating games', () => {
     await seed({ 'admins/host': true });
     await assertSucceeds(read(host(), 'admins/host'));
     await assertFails(read(env.authenticatedContext('player'), 'admins/host'));
+  });
+});
+
+// The app live on main today creates a board without the activeBoards slot: it clears
+// users/{uid}/activeBoardId, writes the game (and co-host email) in one update, then sets
+// users/{uid}/activeBoardId. These rules must accept that until the new app is merged.
+// PHASE 2: when the legacy create branch is removed from the rules, flip the first two tests to assertFails.
+describe('creating games from the app live on main (legacy write shape)', () => {
+  const host = () => env.authenticatedContext('host');
+  const legacyCreate = async (ctx: RulesTestContext, uid: string, extra: Record<string, unknown> = {}) => {
+    await set(ctx, `users/${uid}/activeBoardId`, null);
+    await write(ctx, { [`games/${NEW}`]: baseGame({ ownerId: uid, ...extra }), [`gameCoHosts/${uid}/${NEW}`]: 'kim@example.com' });
+    await set(ctx, `users/${uid}/activeBoardId`, NEW);
+  };
+
+  it('a free host with no slot can still create a board', async () => {
+    await assertSucceeds(legacyCreate(host(), 'host'));
+  });
+
+  it('a free host whose slot board was deleted or is 48 hours old can still create', async () => {
+    await seed({ 'activeBoards/host': 'GONE01' });
+    await assertSucceeds(legacyCreate(host(), 'host'));
+    await env.clearDatabase();
+    await seed({ 'games/FREE01': baseGame({ ownerId: 'host', createdAt: Date.now() - 49 * HOUR }), 'activeBoards/host': 'FREE01' });
+    await assertSucceeds(legacyCreate(host(), 'host'));
+  });
+
+  it('a Season Pass host can still create while their slot board is active', async () => {
+    await seed({
+      'games/FREE01': baseGame({ ownerId: 'host', createdAt: Date.now() - HOUR }),
+      'activeBoards/host': 'FREE01',
+      'entitlements/host': { plan: 'season', expiresAt: Date.now() + HOUR }
+    });
+    await assertSucceeds(legacyCreate(host(), 'host'));
+  });
+
+  it('the old write shape cannot get around an active slot', async () => {
+    await seed({ 'games/FREE01': baseGame({ ownerId: 'host', createdAt: Date.now() - HOUR }), 'activeBoards/host': 'FREE01' });
+    await assertFails(legacyCreate(host(), 'host'));
+  });
+
+  it('the old write shape still cannot backdate a board', async () => {
+    await assertFails(legacyCreate(host(), 'host', { createdAt: Date.UTC(2026, 1, 2) }));
+    await assertFails(legacyCreate(host(), 'host', { createdAt: 0 }));
+  });
+
+  it('the old write shape cannot clear a slot to sneak a board in', async () => {
+    await seed({ 'games/FREE01': baseGame({ ownerId: 'host', createdAt: Date.now() - HOUR }), 'activeBoards/host': 'FREE01' });
+    await assertFails(write(host(), { [`games/${NEW}`]: baseGame({ ownerId: 'host' }), 'activeBoards/host': null }));
   });
 });
 

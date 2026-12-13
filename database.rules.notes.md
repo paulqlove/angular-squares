@@ -22,7 +22,17 @@ Creating a new `games/{gameId}` node needs all of these:
 
 Pass holders and admins can move it at any time.
 
-Accounts with no slot yet (everyone, right after this ships) get one create without the slot check, and that create sets the slot. `users/{uid}/activeBoardId` is still accepted from older app versions but nothing reads it any more.
+`users/{uid}/activeBoardId` is still accepted from older app versions but nothing reads it any more.
+
+### Phase 1: legacy create (temporary)
+
+So the rules can deploy before the new app, a create may also skip the slot when the write leaves `activeBoards/{uid}` unchanged and that slot is empty, points at a deleted board, or points at a board over 48 hours old. That is the write the app on main made before PR 438. Dates, ids, owner and the guest block still apply to it.
+
+While this branch exists, the free limit isn't enforced for anyone who never takes a slot (a script can keep using the old write). Once the new app has been live for a day, remove it: in the games `$gameId` `.write`, delete the clause that starts `|| (newData.parent().parent().child('activeBoards').child(auth.uid).val() == root.child('activeBoards').child(auth.uid).val()` through its closing `)`, flip the two tests marked PHASE 2, and redeploy.
+
+### Guest block (product decision)
+
+`auth.token.firebase.sign_in_provider != 'anonymous' && ` in the games `$gameId` `.write` create branch stops guest (anonymous) accounts creating boards. The app already blocks guests from creating (`AuthService.canCreateGame`). To allow guest hosting, delete that clause and the test 'a guest cannot create a game'.
 
 ## What a rule cannot express
 
