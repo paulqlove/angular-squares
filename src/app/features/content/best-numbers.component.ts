@@ -1,5 +1,6 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { BreadcrumbItem, SeoService } from '../../core/services/seo.service';
+import { pageModified } from '../../core/utils/page-dates';
 import { SQUARES_PROBABILITIES } from '../super-bowl-squares/utils/probability.utils';
 import { bottomDigitPairs, DigitPair, topDigitPairs } from './digit-pair-ranks';
 import { PageCta, RelatedLink } from './marketing-pages';
@@ -14,6 +15,7 @@ import { ReadingEndComponent, ReadingHeaderComponent, ReadingPageComponent, Read
       <app-reading-header
         eyebrow="Football squares hit rates"
         title="Best Super Bowl squares numbers"
+        [updated]="updated"
         lede="You drew 7 and 0, and someone across the room groans at their 2 and 5. Some last digits do end pro football scores more often than others. This is the table behind the Hit rate tab on every board. It describes the past, not your game."
       ></app-reading-header>
 
@@ -124,6 +126,7 @@ export class BestNumbersComponent {
       description: `The best Super Bowl squares numbers are ${this.pairName(this.bestPairs[0])}. The worst pair is ${this.pairName(this.worstPairs[0])}. See how often every last-digit pair has ended a past pro football game.`,
       path: '/best-squares-numbers',
       headline: 'Best Super Bowl squares numbers',
+      ogType: 'article',
       published: '2026-11-01',
       breadcrumbs: this.breadcrumbs
     });
@@ -145,6 +148,7 @@ export class BestNumbersComponent {
     { path: '/super-bowl-squares', label: 'Super Bowl squares', text: 'The February 14, 2027 board.' },
     { path: '/', fragment: 'probability-heatmap', label: 'Hit rates on the homepage', text: 'Where the in-game tab is introduced.' }
   ];
+  public readonly updated: string | undefined = pageModified('/best-squares-numbers');
   public readonly worstPairs: DigitPair[] = bottomDigitPairs(SQUARES_PROBABILITIES, 2);
 
   public awayShare(digit: number): string {

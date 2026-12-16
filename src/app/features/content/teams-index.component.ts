@@ -109,7 +109,7 @@ export class TeamsIndexComponent {
       description: 'Create a free football squares board for any NFL team. Pick your team, share the link, and play squares for game day.',
       path: '/teams',
       headline: 'Football Squares by Team',
-      published: '2026-11-01',
+      published: '2026-11-02',
       breadcrumbs: this.breadcrumbs
     });
   }
