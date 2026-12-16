@@ -2,6 +2,7 @@ import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { SeoService } from '../../core/services/seo.service';
+import { pageModified } from '../../core/utils/page-dates';
 import { HowItWorksDemoComponent } from './how-it-works-demo.component';
 import { HowToVideoComponent } from './howto-video.component';
 import { ReadingEndComponent, ReadingHeaderComponent, ReadingPageComponent, ReadingSectionComponent } from './reading-layout.components';
@@ -15,7 +16,7 @@ import { pageVideos, videoObject } from './video-structured-data';
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-reading-page [breadcrumbs]="breadcrumbs">
-      <app-reading-header [eyebrow]="page.eyebrow" [title]="page.h1" [lede]="page.lede">
+      <app-reading-header [eyebrow]="page.eyebrow" [title]="page.h1" [lede]="page.lede" [updated]="updated">
         @if (page.heroHtml) {
           <div hero [innerHTML]="trustHtml(page.heroHtml)"></div>
         }
@@ -103,6 +104,7 @@ export class MarketingPageComponent {
 
   public readonly page: MarketingPage = getMarketingPage(this.route.snapshot.data['pageId']);
   public readonly breadcrumbs = pageBreadcrumbs(this.page);
+  public readonly updated = this.page.article ? pageModified(this.page.path) : undefined;
   private htmlCache = new Map<string, SafeHtml>();
 
   /** Page copy with **bold** and site links (see richText). Safe to trust: richText escapes everything else. */
@@ -159,6 +161,7 @@ export class MarketingPageComponent {
       description: this.page.description,
       path: this.page.path,
       headline: this.page.h1,
+      ogType: this.page.article ? 'article' : 'website',
       published: this.page.published,
       breadcrumbs: this.breadcrumbs,
       extraJsonLd: extra

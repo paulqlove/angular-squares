@@ -294,7 +294,7 @@ export class TeamPageComponent implements OnInit {
       description: `Create a free ${this.team.name} football squares board for game day. Share one link, claim squares, and see who wins each quarter.`,
       path: `/team/${slug}`,
       headline: `${this.team.city} ${this.team.name} Football Squares`,
-      published: '2026-11-01',
+      published: '2026-11-02',
       breadcrumbs: this.breadcrumbs
     });
 

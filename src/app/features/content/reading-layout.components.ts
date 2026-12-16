@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { BreadcrumbItem } from '../../core/services/seo.service';
+import { longDate } from '../../core/utils/page-dates';
 import { BreadcrumbsComponent } from '../../shared/breadcrumbs.component';
 import { ContentShellComponent } from './content-shell.component';
 import { PageCta, RelatedLink } from './marketing-pages';
@@ -24,7 +25,10 @@ export class ReadingPageComponent {
   breadcrumbs = input.required<BreadcrumbItem[]>();
 }
 
-/** Display headline, one line of intro, and an optional visual (`hero`) or action (`actions`). */
+/**
+ * Display headline, one line of intro, and an optional visual (`hero`) or action (`actions`).
+ * A guide passes `updated` (YYYY-MM-DD) to show when its content last changed.
+ */
 @Component({
   selector: 'app-reading-header',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -34,6 +38,9 @@ export class ReadingPageComponent {
       <p class="qs-eyebrow">{{ eyebrow() }}</p>
       <h1 class="qs-title mt-5 text-[clamp(2.5rem,5.6vw,4.25rem)] leading-[1.02] tracking-[-0.04em]">{{ title() }}</h1>
       <p class="mt-6 max-w-[34rem] text-xl leading-[1.5] text-qs-muted">{{ lede() }}</p>
+      @if (updated(); as date) {
+        <p class="mt-4 text-sm text-qs-muted">Updated <time [attr.datetime]="date">{{ updatedLabel() }}</time></p>
+      }
       <ng-content select="[actions]"></ng-content>
     </div>
     <ng-content select="[hero]"></ng-content>
@@ -43,6 +50,11 @@ export class ReadingHeaderComponent {
   eyebrow = input.required<string>();
   title = input.required<string>();
   lede = input.required<string>();
+  updated = input<string | undefined>(undefined);
+  protected updatedLabel = computed(() => {
+    const date = this.updated();
+    return date ? longDate(date) : '';
+  });
 }
 
 /**

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { SeoService } from '../../core/services/seo.service';
+import { pageModified } from '../../core/utils/page-dates';
 import { PageCta, RelatedLink } from './marketing-pages';
 import {
   BINGO_FREE,
@@ -106,7 +107,7 @@ const FIRST_PRINT_SEEDS = Array.from({ length: PRINT_CARD_COUNT }, (_, index) =>
   `,
   template: `
     <app-reading-page [breadcrumbs]="breadcrumbs">
-      <app-reading-header eyebrow="Super Bowl LXI" title="Super Bowl party games and ideas 2027"
+      <app-reading-header eyebrow="Super Bowl LXI" title="Super Bowl party games and ideas 2027" [updated]="updated"
         lede="The best Super Bowl party games are squares, a prop sheet and commercial bingo: one for the whole game, one before kickoff, one for the ads. All three are free and printable, with 12 more ideas for kids and non-fans on February 14.">
         <nav hero aria-label="Games on this page" class="no-print">
           <p class="qs-label text-qs-muted">The games</p>
@@ -270,6 +271,7 @@ export class PartyGamesComponent {
     { path: '/football-squares-on-tv', label: 'Football squares on TV', text: 'Put the live board on the big screen.' },
     { path: '/nfl-squares', label: 'NFL squares', text: 'Practice the same board on any game before February.' }
   ];
+  public readonly updated = pageModified(PATH);
 
   public readonly card = computed(() => bingoCard(this.cardSeed()));
   public readonly marked = signal<ReadonlySet<number>>(new Set());
@@ -289,6 +291,7 @@ export class PartyGamesComponent {
       description: 'Free Super Bowl party games and ideas for 2027: an online squares board, a printable prop sheet, commercial bingo cards, games for kids and easy ideas for people who don’t watch football.',
       path: PATH,
       headline: 'Super Bowl party games and ideas 2027',
+      ogType: 'article',
       published: '2026-11-18',
       breadcrumbs: this.breadcrumbs,
       extraJsonLd: [{

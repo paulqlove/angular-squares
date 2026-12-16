@@ -1,6 +1,7 @@
 // Sitemap <lastmod> per page. Dates live in scripts/page-dates.json: when you
 // change a page's content, set its date there. "/team/*" covers every team page.
-// Blog posts use their front-matter date.
+// Blog posts use their front-matter date. The app reads the same file for each page's
+// dateModified markup and the guides' visible "Updated" line (src/app/core/utils/page-dates.ts).
 
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 

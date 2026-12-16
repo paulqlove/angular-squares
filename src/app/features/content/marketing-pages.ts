@@ -58,6 +58,8 @@ export interface MarketingPage {
   /** A hands-on sample board under the title (how-to-play). */
   demo?: 'how-it-works';
   published: string;
+  /** A guide rather than a landing page: Article markup and a visible Updated date. */
+  article?: boolean;
   sections: PageSection[];
   steps?: HowToStep[];
   faqs?: FaqEntry[];
@@ -79,6 +81,7 @@ export const MARKETING_PAGES: Record<string, MarketingPage> = {
     lede: 'Football squares is a free board for friends and fans. Choose 100, 50, or 25 squares, add two teams, and pick a winner at the end of each quarter. You do not need to know the sport.',
     demo: 'how-it-works',
     published: '2026-11-01',
+    article: true,
     steps: [
       {
         name: 'Create a board',
@@ -646,6 +649,7 @@ export const MARKETING_PAGES: Record<string, MarketingPage> = {
     eyebrow: 'A fundraiser where the cause wins',
     lede: 'Squares can bring supporters around a game. These are formats where the cause is the winner. If you want players to receive anything of value, stop and check your state’s charitable gaming rules first. In many states that is regulated or not allowed.',
     published: '2026-11-01',
+    article: true,
     disclaimer: 'QuarterScore is a free board and scoring tool. We never collect, hold, or pay out money. Raffles and games of chance are regulated by state law and often limited to qualified nonprofits. Check your state’s rules and your school, district, or organization’s policies before you start. This page is not legal advice.',
     sections: [
       {

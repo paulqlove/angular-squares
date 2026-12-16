@@ -1,5 +1,6 @@
 import { Injectable, inject, DOCUMENT } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
+import { pageModified } from '../utils/page-dates';
 
 export const SITE_ORIGIN = 'https://quarterscore.com';
 export const DEFAULT_OG_IMAGE = '/assets/og-image.png';
@@ -8,6 +9,11 @@ export const DEFAULT_OG_ALT = 'QuarterScore. Every square, every score, live on 
 export interface BreadcrumbItem {
   name: string;
   path: string;
+}
+
+interface PageDates {
+  published: string;
+  modified: string;
 }
 
 export interface SeoConfig {
@@ -19,6 +25,7 @@ export interface SeoConfig {
   imageAlt?: string;
   ogType?: 'website' | 'article';
   published?: string;
+  /** Defaults to the page's date in scripts/page-dates.json, then to `published`. */
   modified?: string;
   breadcrumbs: BreadcrumbItem[];
   extraJsonLd?: Record<string, unknown>[];
@@ -56,14 +63,13 @@ export class SeoService {
     this.upsert('name', 'twitter:description', config.description);
     this.upsert('name', 'twitter:image', image);
     this.upsert('name', 'twitter:image:alt', imageAlt);
-    if (config.ogType === 'article' && config.published) {
-      this.upsert('property', 'article:published_time', config.published);
-    }
+    const dates = this.pageDates(config);
+    this.setArticleTimes(config.ogType === 'article' ? dates : null);
     this.setCanonical(canonical);
     this.setRss(!!config.includeRss);
 
     const blocks: Record<string, unknown>[] = [
-      config.ogType === 'article' ? this.articleBlock(config, canonical, image) : this.pageBlock(config, canonical),
+      config.ogType === 'article' ? this.articleBlock(config, canonical, image, dates) : this.pageBlock(config, canonical, dates),
       this.breadcrumbBlock(config.breadcrumbs),
       ...(config.extraJsonLd ?? [])
     ];
@@ -84,16 +90,13 @@ export class SeoService {
     return `${SITE_ORIGIN}${pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`}`;
   }
 
-  private articleBlock(config: SeoConfig, canonical: string, image: string): Record<string, unknown> {
-    const published = config.published ?? '2026-11-01';
-    const modified = config.modified ?? published;
+  private articleBlock(config: SeoConfig, canonical: string, image: string, dates: PageDates | null): Record<string, unknown> {
     return {
       '@context': 'https://schema.org',
       '@type': 'Article',
       headline: config.headline,
       description: config.description,
-      datePublished: published,
-      dateModified: modified,
+      ...(dates && { datePublished: dates.published, dateModified: dates.modified }),
       image: [image],
       author: {
         '@type': 'Organization',
@@ -115,7 +118,7 @@ export class SeoService {
     };
   }
 
-  private pageBlock(config: SeoConfig, canonical: string): Record<string, unknown> {
+  private pageBlock(config: SeoConfig, canonical: string, dates: PageDates | null): Record<string, unknown> {
     return {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
@@ -123,8 +126,28 @@ export class SeoService {
       url: canonical,
       name: config.headline,
       description: config.description,
+      ...(dates && { datePublished: dates.published, dateModified: dates.modified }),
       isPartOf: { '@type': 'WebSite', name: 'QuarterScore', url: `${SITE_ORIGIN}/` }
     };
+  }
+
+  /** Real dates only: a page with no `published` date gets none in its markup. */
+  private pageDates(config: SeoConfig): PageDates | null {
+    if (!config.published) {
+      return null;
+    }
+    return { published: config.published, modified: config.modified ?? pageModified(config.path) ?? config.published };
+  }
+
+  /** Meta tags persist across client navigation, so a page that is not an article removes them. */
+  private setArticleTimes(dates: PageDates | null): void {
+    if (!dates) {
+      this.meta.removeTag('property="article:published_time"');
+      this.meta.removeTag('property="article:modified_time"');
+      return;
+    }
+    this.upsert('property', 'article:published_time', dates.published);
+    this.upsert('property', 'article:modified_time', dates.modified);
   }
 
   private breadcrumbBlock(items: BreadcrumbItem[]): Record<string, unknown> {
