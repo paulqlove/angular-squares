@@ -62,115 +62,118 @@ export interface EditGameValues {
       </div>
 
       <div class="min-h-0 flex-1 overflow-y-auto px-6 py-5 [scrollbar-gutter:stable]">
-        <div class="flex flex-col gap-10">
+        <div class="qs-sheet-fields flex flex-col gap-8">
           <ng-content select="[editGameTop]"></ng-content>
 
-          <section class="flex flex-col gap-5">
-            <h4 class="qs-eyebrow qs-eyebrow-bar !flex border-b border-qs-line pb-2.5 text-[13px] font-semibold text-qs-ink">Game</h4>
+          <section class="flex flex-col gap-3">
+            <h4 class="qs-sheet-title">Game</h4>
+            <div class="flex flex-col gap-4">
+              @if (showGameFields) {
+                <div class="flex flex-col gap-2">
+                  <label for="edit-game-name" class="qs-label text-qs-muted">Game name</label>
+                  <input id="edit-game-name" type="text" [(ngModel)]="draft.name" placeholder="e.g. Super Bowl Party" class="qs-input" />
+                </div>
 
-            @if (showGameFields) {
-              <div class="flex flex-col gap-2">
-                <label for="edit-game-name" class="qs-label text-qs-muted">Game name</label>
-                <input id="edit-game-name" type="text" [(ngModel)]="draft.name" placeholder="e.g. Super Bowl Party" class="qs-input" />
-              </div>
+                <div class="flex flex-col gap-2">
+                  <span class="qs-label text-qs-muted">Sport</span>
+                  <div class="flex flex-wrap gap-2" role="group" aria-label="Sport">
+                    @for (sport of sportOptions; track sport.value) {
+                      <button type="button" class="qs-tab" [attr.aria-pressed]="draft.sport === sport.value" (click)="selectSport(sport.value)">{{ sport.label }}</button>
+                    }
+                  </div>
+                </div>
+              }
 
-              <div class="flex flex-col gap-2">
-                <span class="qs-label text-qs-muted">Sport</span>
-                <div class="flex flex-wrap gap-2" role="group" aria-label="Sport">
-                  @for (sport of sportOptions; track sport.value) {
-                    <button type="button" class="qs-tab" [attr.aria-pressed]="draft.sport === sport.value" (click)="selectSport(sport.value)">{{ sport.label }}</button>
+              @if (!showGameFields && linkedGameName) {
+                <p class="truncate text-base font-semibold text-qs-ink">{{ linkedGameName }}</p>
+              } @else if (!showGameFields || draft.sport === 'custom') {
+                <div class="flex flex-col gap-2">
+                  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="flex flex-col gap-2">
+                      <label for="edit-away" class="qs-label text-qs-muted">Away team</label>
+                      <input id="edit-away" type="text" [(ngModel)]="draft.awayTeam" maxlength="50" [placeholder]="showGameFields ? 'e.g. Lincoln High' : 'Away'" class="qs-input" />
+                    </div>
+                    <div class="flex flex-col gap-2">
+                      <label for="edit-home" class="qs-label text-qs-muted">Home team</label>
+                      <input id="edit-home" type="text" [(ngModel)]="draft.homeTeam" maxlength="50" [placeholder]="showGameFields ? 'e.g. Washington High' : 'Home'" class="qs-input" />
+                    </div>
+                  </div>
+                  @if (showGameFields) {
+                    <p class="text-xs text-qs-muted">Enter scores manually from the game page.</p>
                   }
                 </div>
-              </div>
-            }
-
-            @if (!showGameFields && linkedGameName) {
-              <p class="truncate text-base font-semibold text-qs-ink">{{ linkedGameName }}</p>
-            } @else if (!showGameFields || draft.sport === 'custom') {
-              <div class="flex flex-col gap-2">
-                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  <div class="flex flex-col gap-2">
-                    <label for="edit-away" class="qs-label text-qs-muted">Away team</label>
-                    <input id="edit-away" type="text" [(ngModel)]="draft.awayTeam" maxlength="50" [placeholder]="showGameFields ? 'e.g. Lincoln High' : 'Away'" class="qs-input" />
-                  </div>
-                  <div class="flex flex-col gap-2">
-                    <label for="edit-home" class="qs-label text-qs-muted">Home team</label>
-                    <input id="edit-home" type="text" [(ngModel)]="draft.homeTeam" maxlength="50" [placeholder]="showGameFields ? 'e.g. Washington High' : 'Home'" class="qs-input" />
-                  </div>
-                </div>
-                @if (showGameFields) {
-                  <p class="text-xs text-qs-muted">Enter scores manually from the game page.</p>
-                }
-              </div>
-            } @else {
-              <app-edit-game-espn-pick [(gameId)]="draft.espnGameId" [games]="espnGames" [loading]="loadingEspnGames" [sport]="draft.sport"></app-edit-game-espn-pick>
-            }
-          </section>
-
-          <section class="flex flex-col gap-5">
-            <h4 class="qs-eyebrow qs-eyebrow-bar !flex border-b border-qs-line pb-2.5 text-[13px] font-semibold text-qs-ink">Board</h4>
-
-            <div class="flex flex-col gap-2">
-              <label for="edit-points" class="qs-label text-qs-muted">Points per square</label>
-              <div class="flex items-center gap-2">
-                <input id="edit-points" type="number" inputmode="numeric" min="0" [(ngModel)]="draft.pricePerSquare" [disabled]="isLocked" class="qs-input flex-1 disabled:opacity-45" />
-                <span class="qs-label text-qs-muted">pts</span>
-              </div>
-              @if (isLocked) {
-                <p class="text-xs text-qs-muted">Unlock the board to change points.</p>
+              } @else {
+                <app-edit-game-espn-pick [(gameId)]="draft.espnGameId" [games]="espnGames" [loading]="loadingEspnGames" [sport]="draft.sport"></app-edit-game-espn-pick>
               }
             </div>
-
-            @if (boardSize > 25) {
-              <div class="flex flex-col gap-2">
-                <span class="qs-label text-qs-muted">Board size</span>
-                <div class="flex flex-wrap gap-2" role="group" aria-label="Board size">
-                  <button type="button" class="qs-tab" [attr.aria-pressed]="!draft.newBoardSize" (click)="draft.newBoardSize = null">Keep {{ boardSize }}</button>
-                  @for (s of smallerSizes; track s) {
-                    @if (s < boardSize) {
-                      <button type="button" class="qs-tab disabled:cursor-not-allowed disabled:opacity-40" [attr.aria-pressed]="draft.newBoardSize === s" [disabled]="!sizeChoices().includes(s)" (click)="draft.newBoardSize = s">{{ s }} squares</button>
-                    }
-                  }
-                </div>
-                @if (draft.newBoardSize) {
-                  <p class="text-xs text-qs-muted">Squares are shuffled into the smaller board. Each player keeps their count.</p>
-                } @else if (numbersDrawn) {
-                  <p class="text-xs text-qs-muted">The size can't change after the numbers are drawn.</p>
-                } @else {
-                  <p class="text-xs text-qs-muted">{{ squaresFilled }} picked. A smaller board needs that many or fewer.</p>
-                }
-              </div>
-            }
-
-            @if (canLimitSquares) {
-              <app-max-squares-field class="block" [value]="draft.maxSquaresPerPlayer" (valueChange)="draft.maxSquaresPerPlayer = $event"></app-max-squares-field>
-            }
           </section>
 
-          <section class="flex flex-col gap-5">
-            <h4 class="qs-eyebrow qs-eyebrow-bar !flex border-b border-qs-line pb-2.5 text-[13px] font-semibold text-qs-ink">Scoring</h4>
+          <section class="flex flex-col gap-3">
+            <h4 class="qs-sheet-title">Board</h4>
+            <div class="flex flex-col gap-4">
+              <div class="flex flex-col gap-2">
+                <label for="edit-points" class="qs-label text-qs-muted">Points per square</label>
+                <div class="flex items-center gap-2">
+                  <input id="edit-points" type="number" inputmode="numeric" min="0" [(ngModel)]="draft.pricePerSquare" [disabled]="isLocked" class="qs-input flex-1 disabled:opacity-45" />
+                  <span class="qs-label text-qs-muted">pts</span>
+                </div>
+                @if (isLocked) {
+                  <p class="text-xs text-qs-muted">Unlock the board to change points.</p>
+                }
+              </div>
 
-            @if (showSplit) {
-              <app-edit-game-split [(pct)]="pct" [canCustomSplit]="canCustomSplit" [splitLocked]="splitLocked"></app-edit-game-split>
-            }
+              @if (boardSize > 25) {
+                <div class="flex flex-col gap-2">
+                  <span class="qs-label text-qs-muted">Board size</span>
+                  <div class="flex flex-wrap gap-2" role="group" aria-label="Board size">
+                    <button type="button" class="qs-tab" [attr.aria-pressed]="!draft.newBoardSize" (click)="draft.newBoardSize = null">Keep {{ boardSize }}</button>
+                    @for (s of smallerSizes; track s) {
+                      @if (s < boardSize) {
+                        <button type="button" class="qs-tab disabled:cursor-not-allowed disabled:opacity-40" [attr.aria-pressed]="draft.newBoardSize === s" [disabled]="!sizeChoices().includes(s)" (click)="draft.newBoardSize = s">{{ s }} squares</button>
+                      }
+                    }
+                  </div>
+                  @if (draft.newBoardSize) {
+                    <p class="text-xs text-qs-muted">Squares are shuffled into the smaller board. Each player keeps their count.</p>
+                  } @else if (numbersDrawn) {
+                    <p class="text-xs text-qs-muted">The size can't change after the numbers are drawn.</p>
+                  } @else {
+                    <p class="text-xs text-qs-muted">{{ squaresFilled }} picked. A smaller board needs that many or fewer.</p>
+                  }
+                </div>
+              }
 
-            <app-empty-quarter-rule class="block [&_.qs-label]:text-qs-muted" name="edit-empty-quarter-rule" [(value)]="draft.emptyQuarterRule"></app-empty-quarter-rule>
+              @if (canLimitSquares) {
+                <app-max-squares-field class="block [&_.qs-label]:text-qs-muted" [value]="draft.maxSquaresPerPlayer" (valueChange)="draft.maxSquaresPerPlayer = $event"></app-max-squares-field>
+              }
+            </div>
+          </section>
+
+          <section class="flex flex-col gap-3">
+            <h4 class="qs-sheet-title">Scoring</h4>
+            <div class="flex flex-col gap-4">
+              @if (showSplit) {
+                <app-edit-game-split [(pct)]="pct" [canCustomSplit]="canCustomSplit" [splitLocked]="splitLocked"></app-edit-game-split>
+              }
+
+              <app-empty-quarter-rule class="block [&_.qs-label]:text-qs-muted" name="edit-empty-quarter-rule" [(value)]="draft.emptyQuarterRule"></app-empty-quarter-rule>
+            </div>
           </section>
 
           <details class="group" (toggle)="onMoreToggle($event)">
-            <summary class="qs-eyebrow qs-eyebrow-bar !flex min-h-11 cursor-pointer list-none items-center border-b border-qs-line pb-2.5 text-[13px] font-semibold text-qs-ink [&::-webkit-details-marker]:hidden">
+            <summary class="qs-sheet-title min-h-11 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
               <span>More options</span>
               <span class="ml-auto flex items-center gap-2">
                 @if (draft.autoManage) { <span class="text-xs font-medium text-qs-accent">Auto-lock on</span> }
                 <svg class="h-4 w-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 8 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
             </summary>
-            <div class="flex flex-col gap-5 pt-5">
+            <div class="flex flex-col gap-4">
 
               @if (autoAvailable()) {
                 <div class="flex min-h-11 items-start justify-between gap-4">
                   <div class="min-w-0">
-                    <p class="qs-label text-qs-ink">Auto-lock and draw</p>
+                    <p class="qs-label text-qs-muted">Auto-lock and draw</p>
                     <p class="mt-1.5 text-xs text-qs-muted">5 minutes after kickoff, we lock the board and draw the numbers.</p>
                     @if (draft.autoManage && autoRun()) {
                       <p class="mt-1 text-xs text-qs-muted">Locks {{ autoRun() }}</p>
@@ -184,7 +187,7 @@ export interface EditGameValues {
               @if (canShowInOpenBoards) {
                 <div class="flex min-h-11 items-start justify-between gap-4">
                   <div class="min-w-0">
-                    <p class="qs-label text-qs-ink">Show in my open boards</p>
+                    <p class="qs-label text-qs-muted">Show in my open boards</p>
                     <p class="mt-1.5 text-xs text-qs-muted">{{ grouped ? groupedHint : 'Players on your other boards can see and join this one.' }}</p>
                   </div>
                   <app-toggle [checked]="draft.showInOpenBoards" [disabled]="grouped" (onChange)="draft.showInOpenBoards = $event"></app-toggle>

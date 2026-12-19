@@ -8,11 +8,11 @@ import { HostActionsService } from '../../services/host-actions.service';
  */
 @Component({
   selector: 'section[appEditGameNumbers]',
-  host: { class: 'flex flex-col gap-5 sm:hidden' },
+  host: { class: 'flex flex-col gap-3 sm:hidden' },
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <h4 class="qs-eyebrow qs-eyebrow-bar !flex border-b border-qs-line pb-2.5 text-[13px] font-semibold text-qs-ink">Numbers</h4>
-    <p class="-mt-2 text-xs text-qs-muted">{{ hint }}</p>
+    <h4 class="qs-sheet-title">Numbers</h4>
+    <p class="text-xs text-qs-muted">{{ hint }}</p>
     <div class="grid grid-cols-2 gap-3">
       <button type="button" (click)="host.randomizeNumbers()" [disabled]="state.isLocked || !state.isRandomized" class="qs-btn qs-btn-secondary px-2">Clear numbers</button>
       <button type="button" (click)="host.randomizeNumbers()" [disabled]="!state.isLocked || state.isRandomized" class="qs-btn qs-btn-secondary px-2">Draw numbers</button>

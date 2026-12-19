@@ -291,6 +291,29 @@ html, body {
     .qs-section-title { font-size: 20px; }
     .qs-section-title::before { height: 15px; }
   }
+  /* Edit game sheet heads (Numbers, Game, Board, Scoring, More options): sentence case, a step above the field labels under them. */
+  .qs-sheet-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--qs-ink);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+  .qs-sheet-title::before {
+    content: "";
+    flex-shrink: 0;
+    width: 3px;
+    height: 13px;
+    background: var(--qs-accent);
+  }
+  /* Field labels on that sheet stay quieter than its heads: regular weight at the smallest size a mono label may be. */
+  .qs-sheet-fields .qs-label {
+    font-size: 11.5px;
+    font-weight: 400;
+  }
   .qs-display {
     font-size: clamp(36px, 4.4vw, 68px);
     font-weight: 600;
