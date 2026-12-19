@@ -18,7 +18,8 @@
     [playerStats]="state.playerStats"
     [paidPlayers]="state.confirmedPlayers">
   </app-game-status>
-  <div [class.hidden]="!ui.isPlayersListVisible" class="min-h-0 flex-1 overflow-y-auto border-t border-qs-line lg:block">
+  <!-- relative: the rows' screen-reader labels are absolutely placed, so without it they escape the scroll box and stretch the page -->
+  <div [class.hidden]="!ui.isPlayersListVisible" class="relative min-h-0 flex-1 overflow-y-auto border-t border-qs-line lg:block">
     <app-players-list
       [playerStats]="state.playerStats"
       [playerColors]="state.playerColors"
