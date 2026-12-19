@@ -71,6 +71,8 @@ export class CreateGameFormComponent implements OnChanges, OnInit {
   gameListOpen = true;
   gameNameError = signal(false);
   isLoadingEspnGames = signal(false);
+  /** The host has left the name field at least once. */
+  nameTouched = signal(false);
   newGameBoardSize: BoardSize = 100;
   newGameEmptyRule: EmptyQuarterRule = DEFAULT_EMPTY_QUARTER_RULE;
   newGameHostNote = '';
@@ -229,9 +231,12 @@ export class CreateGameFormComponent implements OnChanges, OnInit {
     }
   }
 
-  /** Details (the last step, by 0-based index) is the one step Next can skip past with a required field empty: the name. */
+  /**
+   * Details (the last step, by 0-based index) is the one step Next can skip past with a required field empty: the name.
+   * The warning waits until the host has left the name field empty, so it doesn't greet them on arrival.
+   */
   stepNeedsName(index: number): boolean {
-    return index === this.stepTitles.length - 1 && !this.newGameName.trim();
+    return index === this.stepTitles.length - 1 && !this.newGameName.trim() && (this.nameTouched() || this.gameNameError());
   }
 
   /** Moves to a step (1 to 4) and puts focus on its heading for keyboard and screen reader users. */

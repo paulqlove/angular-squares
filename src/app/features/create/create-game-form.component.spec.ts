@@ -86,12 +86,16 @@ describe('CreateGameFormComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Name your game to create it.');
   });
 
-  it('marks the Details bar segment as a warning, with words, while the name is empty', () => {
+  it('marks the Details bar segment as a warning, with words, once the name field is left empty', () => {
     const fixture = TestBed.createComponent(CreateGameFormComponent);
     const c = fixture.componentInstance;
     c.step.set(4);
     fixture.detectChanges();
     const segments = fixture.nativeElement.querySelectorAll('[role="progressbar"] span');
+    expect(segments[3].classList).toContain('bg-qs-accent');
+    expect(fixture.nativeElement.textContent).not.toContain('Name needed');
+    (fixture.nativeElement.querySelector('#new-game-name') as HTMLInputElement).dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
     expect(segments[3].classList).toContain('bg-qs-warn');
     expect(segments[2].classList).toContain('bg-qs-accent');
     expect(fixture.nativeElement.textContent).toContain('Name needed');
