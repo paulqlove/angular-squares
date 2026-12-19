@@ -52,7 +52,7 @@ export interface EditGameValues {
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <app-modal [open]="isOpen" labelledBy="edit-game-title" size="xl" phone="full" extraClass="flex h-[min(44rem,calc(100dvh-2rem))] flex-col overflow-hidden" (dismissed)="close()">
-      <app-sheet-header titleId="edit-game-title" [eyebrow]="squaresFilled + ' of ' + boardSize + ' picked'" (closed)="close()">Edit <span class="text-qs-accent">game</span></app-sheet-header>
+      <app-sheet-header titleId="edit-game-title" (closed)="close()">Edit <span class="text-qs-accent">game</span></app-sheet-header>
 
       <div class="min-h-0 flex-1 overflow-y-auto px-6 py-5 [scrollbar-gutter:stable]">
         <div class="qs-sheet-fields flex flex-col gap-8">

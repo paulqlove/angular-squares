@@ -18,7 +18,7 @@ import { GameStateService } from '../../services/game-state.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-modal [open]="groups.coHostEditOpen()" labelledBy="cohost-edit-title" phone="sheet" extraClass="flex flex-col text-qs-ink" (dismissed)="close()">
-      <app-sheet-header titleId="cohost-edit-title" [eyebrow]="picked" (closed)="close()">Edit <span class="text-qs-accent">game</span></app-sheet-header>
+      <app-sheet-header titleId="cohost-edit-title" (closed)="close()">Edit <span class="text-qs-accent">game</span></app-sheet-header>
       <div class="flex flex-col gap-6 px-6 py-5">
         @if (groups.coHostCanShow()) {
           <div class="flex min-h-11 items-start justify-between gap-4">
@@ -60,11 +60,6 @@ export class CoHostEditDialogComponent {
   protected readonly groups: GamePageGroupsService = inject(GamePageGroupsService);
   protected readonly shown = signal<boolean>(false);
   private readonly state: GameStateService = inject(GameStateService);
-
-  /** The eyebrow: how full the board is, as in the owner's Edit game. A getter: boardSize is a plain field, not a signal. */
-  protected get picked(): string {
-    return `${this.state.squaresPicked()} of ${this.state.boardSize} picked`;
-  }
 
   protected close(): void {
     this.groups.coHostEditOpen.set(false);
