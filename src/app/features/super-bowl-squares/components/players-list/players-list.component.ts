@@ -1,5 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import { NgIconComponent, provideIcons } from '@ng-icons/core';
+import { heroCheck } from '@ng-icons/heroicons/outline';
 
 import { calculateWinProbability } from '../../utils/probability.utils';
 import { TooltipDirective } from '../../../../shared/directives/tooltip.directive';
@@ -17,7 +19,8 @@ type PlayerEntry = {
 
 @Component({
     selector: 'app-players-list',
-    imports: [TooltipDirective, DecimalPipe],
+    imports: [TooltipDirective, DecimalPipe, NgIconComponent],
+    providers: [provideIcons({ heroCheck })],
     templateUrl: './players-list.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./players-list.component.scss']
@@ -63,24 +66,5 @@ export class PlayersListComponent {
         probability
       };
     });
-  }
-
-  get totalPlayers(): number {
-    return Object.keys(this.playerStats).length;
-  }
-
-  get unpaidPlayers(): string[] {
-    return Object.keys(this.playerStats)
-      .filter(player => !this.paidPlayers.has(player));
-  }
-
-  get lastUnpaidPlayers(): string[] {
-    return this.totalPlayers >= 9 ? 
-      (this.unpaidPlayers.length <= 3 ? this.unpaidPlayers : []) : 
-      [];
-  }
-
-  shouldShowUnconfirmed(player: string): boolean {
-    return this.lastUnpaidPlayers.includes(player);
   }
 }

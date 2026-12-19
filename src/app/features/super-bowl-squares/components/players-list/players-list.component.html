@@ -15,10 +15,16 @@
             @if (entry.probability !== null) {
               <span class="qs-badge" [appTooltip]="'Chance of holding a winning square, from past scores'">{{ entry.probability }}%</span>
             }
+            <!-- Green check circle is confirmed, orange ring is not yet; the words stay for screen readers -->
             @if (paidPlayers.has(entry.player)) {
-              <span class="qs-badge qs-badge-ok">Confirmed</span>
-            } @else if (shouldShowUnconfirmed(entry.player)) {
-              <span class="qs-badge qs-badge-warn">Not confirmed</span>
+              <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-qs-ok text-qs-panel">
+                <ng-icon name="heroCheck" strokeWidth="3" class="text-xs" aria-hidden="true"></ng-icon>
+                <span class="sr-only">Confirmed</span>
+              </span>
+            } @else {
+              <span class="h-5 w-5 shrink-0 rounded-full border-2 border-qs-warn">
+                <span class="sr-only">Not confirmed</span>
+              </span>
             }
           </div>
           <div class="shrink-0 text-right">
