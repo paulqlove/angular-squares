@@ -116,6 +116,7 @@ const CLOSE_MS = 220;
             [state]="{ boardSize: row.boardSize }"
             (click)="close()"
             [attr.aria-current]="row.id === currentGameId() ? 'page' : null"
+            [attr.data-autofocus]="$first ? '' : null"
             [attr.aria-label]="'Open ' + row.name"
             [style.--i]="$index"
             class="yg-row relative grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-btn px-3 py-2 transition-colors hover:bg-qs-panel-2"
