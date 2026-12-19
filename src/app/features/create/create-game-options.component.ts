@@ -16,7 +16,7 @@ import { GROUPED_SHOWN_HINT } from '../../core/utils/game-groups';
   @if (openBoardsAllowed()) {
     <div class="flex items-start justify-between gap-4 py-5 first:pt-5">
       <div class="min-w-0">
-        <p class="qs-label mb-2 text-qs-ink">Show in my open boards</p>
+        <p class="qs-label mb-2 text-qs-muted">Show in my open boards</p>
         <p class="text-xs text-qs-muted">{{ grouped() ? groupedHint : 'Players on your other boards can join this one.' }}</p>
         <p class="mt-2 truncate rounded-inner border border-qs-line bg-qs-panel-2 px-3 py-2 font-mono text-xs text-qs-ink">{{ openBoardPreview() }}</p>
       </div>
@@ -28,7 +28,7 @@ import { GROUPED_SHOWN_HINT } from '../../core/utils/game-groups';
       <div class="py-5">
         <div class="flex items-start justify-between gap-4">
           <div class="min-w-0">
-            <p class="qs-label mb-2 text-qs-ink">Auto-lock and draw</p>
+            <p class="qs-label mb-2 text-qs-muted">Auto-lock and draw</p>
             <p class="text-xs text-qs-muted">5 minutes after kickoff, we lock the board and draw the numbers for you.</p>
             @if (autoManage() && autoRunText()) {
               <p class="mt-2 truncate rounded-inner border border-qs-line bg-qs-panel-2 px-3 py-2 font-mono text-xs text-qs-ink">Locks {{ autoRunText() }}</p>
@@ -39,7 +39,7 @@ import { GROUPED_SHOWN_HINT } from '../../core/utils/game-groups';
         </div>
       </div>
     } @else {
-      <p class="py-5 text-sm text-qs-muted"><span class="qs-label mr-2 text-qs-ink">Auto-lock and draw</span>Comes with the Season Pass.</p>
+      <p class="py-5 text-sm text-qs-muted"><span class="qs-label mr-2 text-qs-muted">Auto-lock and draw</span>Comes with the Season Pass.</p>
     }
   }
 </div>

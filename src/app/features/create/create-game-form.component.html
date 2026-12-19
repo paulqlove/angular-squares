@@ -1,6 +1,6 @@
   <div class="border-b border-qs-line px-6 py-3">
     <div class="flex items-center justify-between gap-3">
-      <p class="qs-eyebrow qs-eyebrow-bar">Step {{ step() }} of {{ stepTitles.length }} · <span class="text-qs-ink">{{ stepTitles[step() - 1] }}</span>@if (step() === 3) { · Optional }</p>
+      <p class="qs-sheet-title"><span><span class="font-normal text-qs-muted">Step {{ step() }} of {{ stepTitles.length }} ·</span> {{ stepTitles[step() - 1] }}@if (step() === 3) {<span class="font-normal text-qs-muted"> · Optional</span>}</span></p>
     </div>
     <div class="mt-2 flex gap-1.5" role="progressbar" aria-label="Create board progress" aria-valuemin="1" [attr.aria-valuemax]="stepTitles.length" [attr.aria-valuenow]="step()" [attr.aria-valuetext]="'Step ' + step() + ' of ' + stepTitles.length + ': ' + stepTitles[step() - 1]">
       @for (title of stepTitles; track title; let i = $index) {
@@ -10,10 +10,10 @@
   </div>
 
   <form ngNoForm novalidate class="flex min-h-0 flex-1 flex-col" (submit)="onSubmit($event)">
-  <div class="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-4 pt-3 [scrollbar-gutter:stable] sm:pb-5 sm:pt-4">
+  <div class="qs-sheet-fields flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-4 pt-3 [scrollbar-gutter:stable] sm:pb-5 sm:pt-4">
     @switch (step()) {
       @case (1) {
-        <div class="flex min-h-0 flex-1 flex-col gap-6" animate.enter="qs-tab-in">
+        <div class="flex min-h-0 flex-1 flex-col gap-4" animate.enter="qs-tab-in">
           <h2 id="create-step-heading" tabindex="-1" class="sr-only">Your game</h2>
           <app-create-game-pick
             [sport]="selectedSport"
@@ -31,7 +31,7 @@
         </div>
       }
       @case (2) {
-        <div class="flex flex-col gap-6" animate.enter="qs-tab-in">
+        <div class="flex flex-col gap-4" animate.enter="qs-tab-in">
           <h2 id="create-step-heading" tabindex="-1" class="sr-only">Board</h2>
           <section>
   <h3 class="qs-label text-qs-muted">Board size</h3>
@@ -74,18 +74,18 @@
   />
 </section>
       @if (squareLimitAllowed) {
-        <app-max-squares-field [value]="newGameMaxSquares" (valueChange)="newGameMaxSquares = $event"></app-max-squares-field>
+        <app-max-squares-field class="block [&_.qs-label]:text-qs-muted" [value]="newGameMaxSquares" (valueChange)="newGameMaxSquares = $event"></app-max-squares-field>
       } @else {
-        <p class="text-sm text-qs-muted"><span class="qs-label mr-2 text-qs-ink">Limit squares per player</span>Comes with the Season Pass.</p>
+        <p class="text-sm text-qs-muted"><span class="qs-label mr-2 text-qs-muted">Limit squares per player</span>Comes with the Season Pass.</p>
       }
       <p class="truncate rounded-inner border border-qs-line bg-qs-panel-2 px-3 py-2 font-mono text-xs text-qs-ink">{{ summaryLine() }}</p>
         </div>
       }
       @case (3) {
-        <div class="flex flex-col gap-6" animate.enter="qs-tab-in">
+        <div class="flex flex-col gap-4" animate.enter="qs-tab-in">
           <h2 id="create-step-heading" tabindex="-1" class="sr-only">Scoring</h2>
           <p class="qs-label truncate text-qs-muted">{{ summaryLine() }}</p>
-          <section class="flex flex-col gap-6">
+          <section class="flex flex-col gap-4">
   <div>
   <h3 class="qs-label text-qs-muted">Quarter split</h3>
   @if (!customSplitsAllowed) {
@@ -119,11 +119,11 @@
         </div>
       }
       @case (4) {
-        <div class="flex flex-col gap-8" animate.enter="qs-tab-in">
+        <div class="flex flex-col gap-4" animate.enter="qs-tab-in">
           <h2 id="create-step-heading" tabindex="-1" class="sr-only">Details</h2>
           <p class="qs-label truncate text-qs-muted">{{ summaryLine() }}</p>
           <section>
-            <div class="space-y-5">
+            <div class="space-y-4">
         <div>
           <label for="new-game-name" class="qs-label mb-2 block text-qs-muted">Game name <span class="normal-case tracking-normal">· Required</span></label>
           <input

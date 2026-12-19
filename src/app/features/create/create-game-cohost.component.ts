@@ -14,9 +14,9 @@ import { GameGroup, GroupChoice } from '../../core/utils/game-groups';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (groupsAllowed()) {
-      <app-group-picker class="mt-5 block" [groups]="groups()" [value]="groupId()" [allowNew]="true" [askCoHost]="true" [coHostSeed]="coHost()" (changed)="groupChanged.emit($event)"></app-group-picker>
+      <app-group-picker class="mt-4 block" [groups]="groups()" [value]="groupId()" [allowNew]="true" [askCoHost]="true" [coHostSeed]="coHost()" (changed)="groupChanged.emit($event)"></app-group-picker>
     }
-    <div class="mt-5">
+    <div class="mt-4">
       <label for="new-game-manager" class="qs-label mb-2 block text-qs-muted">Co-host <span class="normal-case tracking-normal">(optional)</span></label>
       <input id="new-game-manager" type="email" [value]="coHost()" (input)="coHostChanged.emit($any($event.target).value)" placeholder="their@email.com" class="qs-input" />
       <p class="mt-2 text-xs text-qs-muted">{{ hint() }}</p>
