@@ -5,7 +5,8 @@ import { heroPlus } from '@ng-icons/heroicons/outline';
 
 import { CardMenuComponent, CardMenuItem } from '../../../../components/ui/card-menu/card-menu.component';
 import { ModalComponent } from '../../../../components/ui/modal/modal.component';
-import { GROUP_NAME_MAX, GroupRow, gameCountLabel } from '../../../../core/utils/game-groups';
+import { SheetHeaderComponent } from '../../../../components/ui/modal/sheet-header.component';
+import { GROUP_NAME_MAX, GroupRow, gameCountLabel, groupCountLabel } from '../../../../core/utils/game-groups';
 import { CoHostSaved, DashboardGroupsService } from '../../services/dashboard-groups.service';
 import { DashboardStore } from '../../services/dashboard.store';
 import { GroupCoHostFieldComponent } from './group-cohost-field.component';
@@ -16,17 +17,14 @@ import { GroupCoHostFieldComponent } from './group-cohost-field.component';
  */
 @Component({
   selector: 'app-groups-sheet',
-  imports: [CardMenuComponent, GroupCoHostFieldComponent, ModalComponent, NgIconComponent, NgTemplateOutlet],
+  imports: [CardMenuComponent, GroupCoHostFieldComponent, ModalComponent, NgIconComponent, NgTemplateOutlet, SheetHeaderComponent],
   providers: [provideIcons({ heroPlus })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-modal [open]="groups.sheetOpen()" labelledBy="groups-sheet-title" phone="sheet" extraClass="flex max-h-[85dvh] flex-col text-qs-ink" (dismissed)="close()">
-      <div class="flex shrink-0 items-center justify-between gap-3 border-b border-qs-line px-4 pb-3 pt-2">
-        <h3 id="groups-sheet-title" class="text-xl font-semibold">Groups</h3>
-        <button type="button" class="-mr-2 min-h-11 rounded-btn px-2 text-base font-semibold hover:bg-qs-panel-2" (click)="close()">Done</button>
-      </div>
+      <app-sheet-header titleId="groups-sheet-title" [eyebrow]="groupCount()" (closed)="close()">Manage <span class="text-qs-accent">groups</span></app-sheet-header>
 
-      <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
+      <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6">
         @for (row of store.groupRows(); track row.id) {
           @if (groups.editing() === row.id) {
             <ng-container *ngTemplateOutlet="nameField; context: { $implicit: row.name, label: 'Rename ' + row.name }"></ng-container>
@@ -74,6 +72,7 @@ import { GroupCoHostFieldComponent } from './group-cohost-field.component';
 })
 export class GroupsSheetComponent {
   protected readonly countLabel = gameCountLabel;
+  protected readonly groupCount = computed<string>(() => groupCountLabel(this.store.groupRows().length));
   protected readonly groups: DashboardGroupsService = inject(DashboardGroupsService);
   protected readonly maxName = GROUP_NAME_MAX;
   protected readonly menu: CardMenuItem[] = [{ id: 'rename', label: 'Rename' }, { id: 'cohost', label: 'Co-host' }, { id: 'delete', label: 'Delete', danger: true }];

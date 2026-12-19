@@ -1,4 +1,4 @@
-import { cleanGroupName, deleteGroupMessage, deleteGroupUpdates, gameCountLabel, gamesInGroup, groupChanged, groupCounts, groupOf, groupRows, inGroup, parseGroups, pickerValue } from './game-groups';
+import { cleanGroupName, deleteGroupMessage, deleteGroupUpdates, gameCountLabel, gamesInGroup, groupCountLabel, groupChanged, groupCounts, groupOf, groupRows, inGroup, parseGroups, pickerValue } from './game-groups';
 
 const CHURCH = 'ChurchGroupKey000001';
 const WORK = 'WorkGroupKey00000001';
@@ -34,6 +34,12 @@ describe('game groups', () => {
     expect(gameCountLabel(1)).toBe('1 game');
     expect(gameCountLabel(0)).toBe('0 games');
     expect(gameCountLabel(2)).toBe('2 games');
+  });
+
+  it('counts groups for a sheet eyebrow, and gives none with no groups', () => {
+    expect(groupCountLabel(1)).toBe('1 group');
+    expect(groupCountLabel(3)).toBe('3 groups');
+    expect(groupCountLabel(0)).toBe('');
   });
 
   it('counts boards per group and finds a board\'s group', () => {

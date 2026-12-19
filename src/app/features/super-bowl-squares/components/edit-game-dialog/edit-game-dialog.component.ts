@@ -1,9 +1,10 @@
 import { MaxSquaresFieldComponent } from '../../../../components/ui/max-squares-field/max-squares-field.component';
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { ModalComponent } from '../../../../components/ui/modal/modal.component';
+import { SheetHeaderComponent } from '../../../../components/ui/modal/sheet-header.component';
 import { FormsModule } from '@angular/forms';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
-import { heroXMark, heroTrash } from '@ng-icons/heroicons/outline';
+import { heroTrash } from '@ng-icons/heroicons/outline';
 import { DEFAULT_EMPTY_QUARTER_RULE, EmptyQuarterRule, QuarterSplit, isValidSplit } from '../../../../core/plans';
 import { SplitPercents, splitPercents, splitTenths, splitToSave } from '../../../../core/utils/split-edit';
 import type { BoardSize } from '../../../../core/services/game.service';
@@ -46,20 +47,12 @@ export interface EditGameValues {
 /** Owner-only "Edit game" popup, shared by the dashboard and the game page. Edits a draft and saves once. */
 @Component({
   selector: 'app-edit-game-dialog',
-  imports: [ModalComponent, MaxSquaresFieldComponent, FormsModule, NgIconComponent, EmptyQuarterRuleComponent, ToggleComponent, EditGameEspnPickComponent, EditGameSplitComponent, EditGameCoHostComponent, GroupPickerComponent],
-  providers: [provideIcons({ heroXMark, heroTrash })],
+  imports: [ModalComponent, SheetHeaderComponent, MaxSquaresFieldComponent, FormsModule, NgIconComponent, EmptyQuarterRuleComponent, ToggleComponent, EditGameEspnPickComponent, EditGameSplitComponent, EditGameCoHostComponent, GroupPickerComponent],
+  providers: [provideIcons({ heroTrash })],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <app-modal [open]="isOpen" labelledBy="edit-game-title" size="xl" phone="full" extraClass="flex h-[min(44rem,calc(100dvh-2rem))] flex-col overflow-hidden" (dismissed)="close()">
-      <div class="flex items-start justify-between gap-4 border-b border-qs-line px-6 pb-4 pt-5 max-sm:pt-4">
-        <div>
-          <p class="qs-eyebrow qs-eyebrow-bar max-sm:hidden">Your game</p>
-          <h3 id="edit-game-title" class="qs-title mt-2 text-3xl max-sm:mt-0 max-sm:text-2xl">Edit <span class="text-qs-accent">game</span></h3>
-        </div>
-        <button type="button" (click)="close()" class="qs-btn qs-btn-ghost -mr-2 w-11 px-0 text-qs-muted hover:text-qs-ink" aria-label="Close">
-          <ng-icon name="heroXMark" class="text-2xl"></ng-icon>
-        </button>
-      </div>
+      <app-sheet-header titleId="edit-game-title" (closed)="close()">Edit <span class="text-qs-accent">game</span></app-sheet-header>
 
       <div class="min-h-0 flex-1 overflow-y-auto px-6 py-5 [scrollbar-gutter:stable]">
         <div class="qs-sheet-fields flex flex-col gap-8">

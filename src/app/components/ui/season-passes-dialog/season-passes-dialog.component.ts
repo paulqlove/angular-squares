@@ -5,6 +5,7 @@ import { heroXMark } from '@ng-icons/heroicons/outline';
 
 import { SeasonPassAdminService } from '../../../core/services/season-pass-admin.service';
 import { ModalComponent } from '../modal/modal.component';
+import { SheetHeaderComponent } from '../modal/sheet-header.component';
 
 /**
  * Admin only: gifted Season Passes and the free-games reset, opened from the profile menu's Season Passes item. A sheet on phones, a dialog from sm up.
@@ -12,23 +13,16 @@ import { ModalComponent } from '../modal/modal.component';
  */
 @Component({
   selector: 'app-season-passes-dialog',
-  imports: [FormsModule, ModalComponent, NgIconComponent],
+  imports: [FormsModule, ModalComponent, NgIconComponent, SheetHeaderComponent],
   providers: [provideIcons({ heroXMark })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (admin.canManagePasses()) {
       <app-modal [open]="admin.dialogOpen()" labelledBy="season-passes-title" describedBy="season-passes-summary" size="lg" phone="sheet" extraClass="flex max-h-[85dvh] flex-col text-qs-ink" (dismissed)="admin.dialogOpen.set(false)">
-        <div class="flex shrink-0 items-start justify-between gap-3 px-5 pb-4 pt-3 sm:px-7 sm:pt-6">
-          <div class="min-w-0">
-            <h2 id="season-passes-title" class="text-xl font-semibold">Season Passes</h2>
-            <p id="season-passes-summary" class="mt-1 text-qs-muted">Gifted passes. Only your account sees this.</p>
-          </div>
-          <button type="button" class="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-btn text-qs-muted hover:bg-qs-panel-2 hover:text-qs-ink" aria-label="Close" (click)="admin.dialogOpen.set(false)">
-            <ng-icon name="heroXMark" class="text-xl"></ng-icon>
-          </button>
-        </div>
+        <app-sheet-header titleId="season-passes-title" (closed)="admin.dialogOpen.set(false)">Season <span class="text-qs-accent">Passes</span></app-sheet-header>
 
-        <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6 sm:px-7">
+        <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6 pt-5">
+          <p id="season-passes-summary" class="mb-6 text-qs-muted">Gifted passes. Only your account sees this.</p>
           <p id="gift-pass-label" class="qs-label mb-2 text-qs-muted">Gift a pass</p>
           <form class="grid grid-cols-[auto_1fr] gap-2 sm:grid-cols-[1fr_auto_auto]" aria-labelledby="gift-pass-label" (submit)="$event.preventDefault(); admin.grantSeasonPass()">
             <input type="email" name="giftEmail" [(ngModel)]="admin.newGiftEmail" placeholder="Email address" aria-label="Email address" class="qs-input col-span-2 sm:col-span-1" />

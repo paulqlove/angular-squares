@@ -102,20 +102,7 @@
 
   <!-- Create Game Modal -->
   <app-modal [open]="dialogs.showCreateModal()" labelledBy="create-game-title" size="xl" phone="full" [backdropCloses]="false" extraClass="flex h-[min(44rem,calc(100dvh-2rem))] flex-col overflow-hidden" (dismissed)="dialogs.dismissCreateModal()">
-    <div class="flex items-start justify-between gap-4 border-b border-qs-line px-6 pb-4 pt-5 max-sm:pb-3 max-sm:pt-4">
-      <div>
-        <p class="qs-eyebrow max-sm:hidden">New board</p>
-        <h3 id="create-game-title" class="qs-title mt-2 text-3xl max-sm:mt-0 max-sm:text-2xl">Set up your <span class="text-qs-accent">board</span></h3>
-      </div>
-      <button
-        type="button"
-        (click)="dialogs.closeCreateModal()"
-        class="qs-btn qs-btn-ghost -mr-2 w-11 px-0 text-qs-muted hover:text-qs-ink"
-        aria-label="Close"
-      >
-        <ng-icon name="heroXMark" class="text-xl"></ng-icon>
-      </button>
-    </div>
+    <app-sheet-header titleId="create-game-title" eyebrow="New board" (closed)="dialogs.closeCreateModal()">Set up your <span class="text-qs-accent">board</span></app-sheet-header>
 
     <app-create-game-form
       [customSplitsAllowed]="planService.features().customSplits"

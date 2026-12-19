@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, effect, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { NgIconComponent, provideIcons } from '@ng-icons/core';
+import { provideIcons } from '@ng-icons/core';
 import {
   heroBars3,
   heroLockClosed,
@@ -15,6 +15,7 @@ import {
 import { SiteHeaderComponent } from '../../components/ui/site-header/site-header.component';
 import { SiteFooterComponent } from '../../shared/site-footer.component';
 import { ModalComponent } from '../../components/ui/modal/modal.component';
+import { SheetHeaderComponent } from '../../components/ui/modal/sheet-header.component';
 import { ProfileMenuComponent } from '../../components/ui/profile-menu/profile-menu.component';
 import { SeasonPassesDialogComponent } from '../../components/ui/season-passes-dialog/season-passes-dialog.component';
 import { ShareDialogComponent } from '../../components/ui/share-dialog/share-dialog.component';
@@ -55,7 +56,7 @@ import { PlayersViewService } from './services/players-view.service';
 @Component({
   selector: 'app-dashboard',
   imports: [
-    ModalComponent, NgIconComponent, SiteHeaderComponent, SiteFooterComponent, DockAtEndDirective, ProfileMenuComponent, ShareDialogComponent,
+    ModalComponent, SheetHeaderComponent, SiteHeaderComponent, SiteFooterComponent, DockAtEndDirective, ProfileMenuComponent, ShareDialogComponent,
     CreateGameFormComponent, EditGameDialogComponent, UpgradePassDialogComponent, SeasonPassesDialogComponent, DashboardHostingComponent,
     DashboardJoinedComponent, DashboardPhoneBarComponent, CodeFieldComponent, DashboardDeskBarComponent,
     NewBoardDockComponent, PassEmptyComponent, SeasonTilesComponent, FirstHostTitleComponent, FreeGamesLineComponent, SampleGameComponent,
