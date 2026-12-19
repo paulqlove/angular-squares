@@ -10,6 +10,7 @@ import { miniCellClass, miniGridCells, miniGridClass } from '../../../core/utils
 import { YourGameRow, forgetRecentVisit, pickYourGameIds, readRecentVisits, toYourGameRow } from '../../../core/utils/recent-games';
 import { PHONE_QUERY } from '../../../shared/media-queries';
 import { ModalComponent } from '../modal/modal.component';
+import { SheetHeaderComponent } from '../modal/sheet-header.component';
 
 /** What opened Your games: its own header button, or another control on the page. */
 export type YourGamesOpener = 'trigger' | 'external';
@@ -29,7 +30,7 @@ const CLOSE_MS = 220;
  */
 @Component({
   selector: 'app-your-games-menu',
-  imports: [ModalComponent, NgIconComponent, NgTemplateOutlet, RouterLink],
+  imports: [ModalComponent, NgIconComponent, NgTemplateOutlet, RouterLink, SheetHeaderComponent],
   providers: [provideIcons({ heroChevronDown, heroChevronRight, heroHashtag, heroLockClosed, heroPlus, heroSquares2x2 })],
   changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
@@ -74,23 +75,26 @@ const CLOSE_MS = 220;
         </div>
       }
 
-      <app-modal [open]="open() && dialog()" labelledBy="your-games-title" phone="sheet" [motion]="phone() ? 'slide' : 'pop'" extraClass="yg-panel px-1.5 pt-2 text-qs-ink" (dismissed)="close()">
+      <app-modal [open]="open() && dialog()" labelledBy="your-games-title" phone="sheet" [motion]="phone() ? 'slide' : 'pop'" extraClass="yg-panel text-qs-ink" (dismissed)="close()">
         @if (phone()) {
-          <span class="mx-auto mb-2 mt-0.5 block h-1 w-10 rounded bg-qs-line-strong" aria-hidden="true"></span>
+          <span class="mx-auto mb-2 mt-2.5 block h-1 w-10 rounded bg-qs-line-strong" aria-hidden="true"></span>
         }
-        <div class="pb-4" style="--yg-start: 80ms">
+        <app-sheet-header titleId="your-games-title" [eyebrow]="rows().length ? countLabel() : ''" (closed)="close()">Your <span class="text-qs-accent">games</span></app-sheet-header>
+        <div class="px-3 pb-4 pt-2" style="--yg-start: 80ms">
           <ng-container *ngTemplateOutlet="body"></ng-container>
         </div>
       </app-modal>
     </div>
 
     <ng-template #body>
-      <div class="flex items-baseline justify-between px-3 py-2.5">
-        <h2 id="your-games-title" class="qs-label">Your games</h2>
-        @if (rows().length) {
-          <span class="qs-label text-qs-muted">{{ countLabel() }}</span>
-        }
-      </div>
+      @if (!dialog()) {
+        <div class="flex items-baseline justify-between px-3 py-2.5">
+          <h2 class="qs-label">Your games</h2>
+          @if (rows().length) {
+            <span class="qs-label text-qs-muted">{{ countLabel() }}</span>
+          }
+        </div>
+      }
 
       <div class="flex flex-col">
         @if (!loaded()) {

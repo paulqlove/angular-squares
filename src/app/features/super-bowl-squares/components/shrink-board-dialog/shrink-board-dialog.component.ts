@@ -1,28 +1,21 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { ModalComponent } from '../../../../components/ui/modal/modal.component';
+import { SheetHeaderComponent } from '../../../../components/ui/modal/sheet-header.component';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
-import { heroXMark, heroLockClosed } from '@ng-icons/heroicons/outline';
+import { heroLockClosed } from '@ng-icons/heroicons/outline';
 import { BoardSize, getBoardDimensions } from '../../../../core/services/game.service';
 
 /** Shown when the host locks a board that is half empty or less: offers a smaller board before it locks and draws the numbers. */
 @Component({
   selector: 'app-shrink-board-dialog',
-  imports: [ModalComponent, NgIconComponent],
-  providers: [provideIcons({ heroXMark, heroLockClosed })],
+  imports: [ModalComponent, NgIconComponent, SheetHeaderComponent],
+  providers: [provideIcons({ heroLockClosed })],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <app-modal [open]="isOpen" labelledBy="shrink-board-title" size="xl" extraClass="flex max-h-[90vh] flex-col overflow-hidden" (dismissed)="closed.emit()">
-      <div class="flex items-start justify-between gap-4 px-6 pb-4 pt-6">
-        <div>
-          <p class="qs-eyebrow">Before you lock</p>
-          <h3 id="shrink-board-title" class="qs-title mt-2 text-3xl">Only <span class="text-qs-accent">{{ squaresFilled }}</span> of {{ boardSize }} picked</h3>
-        </div>
-        <button type="button" (click)="closed.emit()" class="qs-btn qs-btn-ghost -mr-2 w-11 px-0 text-qs-muted hover:text-qs-ink" aria-label="Close">
-          <ng-icon name="heroXMark" class="text-xl"></ng-icon>
-        </button>
-      </div>
+      <app-sheet-header titleId="shrink-board-title" eyebrow="Before you lock" (closed)="closed.emit()">Only <span class="text-qs-accent">{{ squaresFilled }}</span> of {{ boardSize }} picked</app-sheet-header>
 
-      <div class="flex-1 space-y-4 overflow-y-auto px-6 pb-6">
+      <div class="flex-1 space-y-4 overflow-y-auto px-6 pb-6 pt-5">
         <p class="text-sm text-qs-muted">
           A smaller board fills up and every square counts for more. Players keep the same number of squares, shuffled into new spots.
         </p>

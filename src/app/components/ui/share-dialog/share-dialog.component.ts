@@ -1,7 +1,8 @@
 import { Component, DestroyRef, ElementRef, Input, Output, EventEmitter, ChangeDetectionStrategy, OnChanges, inject, signal } from '@angular/core';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
-import { heroXMark, heroClipboard, heroCheck, heroShare } from '@ng-icons/heroicons/outline';
+import { heroClipboard, heroCheck, heroShare } from '@ng-icons/heroicons/outline';
 import { ModalComponent } from '../modal/modal.component';
+import { SheetHeaderComponent } from '../modal/sheet-header.component';
 import { GameService } from '../../../core/services/game.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -19,24 +20,12 @@ type CopyTarget = 'code' | 'image' | 'link' | 'tv';
  */
 @Component({
   selector: 'app-share-dialog',
-  imports: [NgIconComponent, ModalComponent],
-  providers: [provideIcons({ heroXMark, heroClipboard, heroCheck, heroShare })],
+  imports: [NgIconComponent, ModalComponent, SheetHeaderComponent],
+  providers: [provideIcons({ heroClipboard, heroCheck, heroShare })],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <app-modal [open]="isOpen" labelledBy="share-title" extraClass="overflow-hidden" (dismissed)="close()">
-      <div class="flex items-start justify-between gap-4 border-b border-qs-line px-6 pb-5 pt-6">
-        <div>
-          @if (winnersImage) {
-            <h3 id="share-title" class="qs-title text-3xl">Share <span class="text-qs-accent">winners</span></h3>
-          } @else {
-            <p class="qs-eyebrow">Invite players</p>
-            <h3 id="share-title" class="qs-title mt-2 text-3xl">Share <span class="text-qs-accent">game</span></h3>
-          }
-        </div>
-        <button type="button" (click)="close()" class="qs-btn qs-btn-ghost -mr-2 w-11 px-0 text-qs-muted hover:text-qs-ink" aria-label="Close">
-          <ng-icon name="heroXMark" class="text-xl"></ng-icon>
-        </button>
-      </div>
+      <app-sheet-header titleId="share-title" [eyebrow]="winnersImage ? '' : 'Invite players'" (closed)="close()">Share <span class="text-qs-accent">{{ winnersImage ? 'winners' : 'game' }}</span></app-sheet-header>
 
       <div class="space-y-5 px-6 py-6">
         @if (winnersImage) {

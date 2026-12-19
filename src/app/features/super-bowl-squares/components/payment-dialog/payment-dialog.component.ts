@@ -1,16 +1,17 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { ModalComponent } from '../../../../components/ui/modal/modal.component';
+import { SheetHeaderComponent } from '../../../../components/ui/modal/sheet-header.component';
 
 import { FormsModule } from '@angular/forms';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
-import { heroCheck, heroLockClosed, heroUserMinus, heroXMark } from '@ng-icons/heroicons/outline';
+import { heroCheck, heroLockClosed, heroUserMinus } from '@ng-icons/heroicons/outline';
 
 @Component({
     selector: 'app-payment-dialog',
-    imports: [ModalComponent, FormsModule, NgIconComponent, DecimalPipe],
+    imports: [ModalComponent, SheetHeaderComponent, FormsModule, NgIconComponent, DecimalPipe],
     providers: [
-        provideIcons({ heroCheck, heroLockClosed, heroUserMinus, heroXMark })
+        provideIcons({ heroCheck, heroLockClosed, heroUserMinus })
     ],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './payment-dialog.component.html'

@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { heroCheck, heroChevronRight } from '@ng-icons/heroicons/outline';
 
 import { ModalComponent } from '../../../../components/ui/modal/modal.component';
-import { gameCountLabel } from '../../../../core/utils/game-groups';
+import { SheetHeaderComponent } from '../../../../components/ui/modal/sheet-header.component';
+import { gameCountLabel, groupCountLabel } from '../../../../core/utils/game-groups';
 import { DashboardGroupsService } from '../../services/dashboard-groups.service';
 import { DashboardStore } from '../../services/dashboard.store';
 
@@ -14,16 +15,13 @@ import { DashboardStore } from '../../services/dashboard.store';
  */
 @Component({
   selector: 'app-group-pick-sheet',
-  imports: [ModalComponent, NgIconComponent],
+  imports: [ModalComponent, NgIconComponent, SheetHeaderComponent],
   providers: [provideIcons({ heroCheck, heroChevronRight })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-modal [open]="groups.pickSheetOpen()" labelledBy="group-pick-title" phone="sheet" size="sm" extraClass="flex max-h-[85dvh] flex-col text-qs-ink" (dismissed)="close()">
-      <div class="flex shrink-0 items-center justify-between gap-3 border-b border-qs-line px-4 pb-3 pt-2">
-        <h3 id="group-pick-title" class="text-xl font-semibold">Groups</h3>
-        <button type="button" class="-mr-2 min-h-11 rounded-btn px-2 text-base font-semibold hover:bg-qs-panel-2" (click)="close()">Done</button>
-      </div>
-      <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+      <app-sheet-header titleId="group-pick-title" [eyebrow]="groupCount()" (closed)="close()">Your <span class="text-qs-accent">groups</span></app-sheet-header>
+      <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-4">
         <div role="radiogroup" aria-labelledby="group-pick-title">
           <button type="button" role="radio" class="qs-pick-row" [attr.aria-checked]="!groups.picked()" (click)="pick(null)">
             <span class="min-w-0 flex-1 truncate">All groups</span>
@@ -57,6 +55,7 @@ import { DashboardStore } from '../../services/dashboard.store';
 })
 export class GroupPickSheetComponent {
   protected readonly countLabel = gameCountLabel;
+  protected readonly groupCount = computed<string>(() => groupCountLabel(this.store.groupRows().length));
   protected readonly groups: DashboardGroupsService = inject(DashboardGroupsService);
   protected readonly store: DashboardStore = inject(DashboardStore);
 

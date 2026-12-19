@@ -1,9 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { NgIconComponent, provideIcons } from '@ng-icons/core';
-import { heroXMark } from '@ng-icons/heroicons/outline';
 
 import { GroupPickerComponent } from '../../../../components/ui/group-picker/group-picker.component';
 import { ModalComponent } from '../../../../components/ui/modal/modal.component';
+import { SheetHeaderComponent } from '../../../../components/ui/modal/sheet-header.component';
 import { ToggleComponent } from '../../../../components/ui/toggle/toggle.component';
 import { GROUPED_SHOWN_HINT, GroupChoice, inGroup } from '../../../../core/utils/game-groups';
 import { GamePageGroupsService } from '../../services/game-page-groups.service';
@@ -15,18 +14,12 @@ import { GameStateService } from '../../services/game-state.service';
  */
 @Component({
   selector: 'app-cohost-edit-dialog',
-  imports: [GroupPickerComponent, ModalComponent, NgIconComponent, ToggleComponent],
-  providers: [provideIcons({ heroXMark })],
+  imports: [GroupPickerComponent, ModalComponent, SheetHeaderComponent, ToggleComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-modal [open]="groups.coHostEditOpen()" labelledBy="cohost-edit-title" phone="sheet" extraClass="flex flex-col text-qs-ink" (dismissed)="close()">
-      <div class="flex items-center justify-between gap-3 border-b border-qs-line px-5 pb-3 pt-2">
-        <h3 id="cohost-edit-title" class="text-xl font-semibold">Edit game</h3>
-        <button type="button" class="qs-btn qs-btn-ghost -mr-2 w-11 px-0 text-qs-muted hover:text-qs-ink" aria-label="Close" (click)="close()">
-          <ng-icon name="heroXMark" class="text-xl" aria-hidden="true"></ng-icon>
-        </button>
-      </div>
-      <div class="flex flex-col gap-6 px-5 py-5">
+      <app-sheet-header titleId="cohost-edit-title" [eyebrow]="picked" (closed)="close()">Edit <span class="text-qs-accent">game</span></app-sheet-header>
+      <div class="flex flex-col gap-6 px-6 py-5">
         @if (groups.coHostCanShow()) {
           <div class="flex min-h-11 items-start justify-between gap-4">
             <div class="min-w-0">
@@ -38,7 +31,7 @@ import { GameStateService } from '../../services/game-state.service';
         }
         <app-group-picker [groups]="groups.groups()" [value]="choice()?.groupId ?? null" (changed)="pickGroup($event)"></app-group-picker>
       </div>
-      <div class="flex gap-2 border-t border-qs-line px-5 pb-5 pt-3">
+      <div class="flex gap-2 border-t border-qs-line px-6 pb-5 pt-3">
         <button type="button" class="qs-btn qs-btn-secondary w-28 shrink-0" (click)="close()">Cancel</button>
         <button type="button" class="qs-btn qs-btn-ink min-w-0 flex-1" [disabled]="groups.saving()" (click)="save()">
           {{ groups.saving() ? 'Saving...' : 'Save changes' }}
@@ -67,6 +60,11 @@ export class CoHostEditDialogComponent {
   protected readonly groups: GamePageGroupsService = inject(GamePageGroupsService);
   protected readonly shown = signal<boolean>(false);
   private readonly state: GameStateService = inject(GameStateService);
+
+  /** The eyebrow: how full the board is, as in the owner's Edit game. A getter: boardSize is a plain field, not a signal. */
+  protected get picked(): string {
+    return `${this.state.squaresPicked()} of ${this.state.boardSize} picked`;
+  }
 
   protected close(): void {
     this.groups.coHostEditOpen.set(false);

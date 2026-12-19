@@ -1,9 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { NgIconComponent, provideIcons } from '@ng-icons/core';
-import { heroXMark } from '@ng-icons/heroicons/outline';
 import { AuthModalComponent } from '../../../../components/ui/auth-modal/auth-modal.component';
 import { ModalComponent } from '../../../../components/ui/modal/modal.component';
+import { SheetHeaderComponent } from '../../../../components/ui/modal/sheet-header.component';
 import { ShareDialogComponent } from '../../../../components/ui/share-dialog/share-dialog.component';
 import { GamePageUiService } from '../../services/game-page-ui.service';
 import { GameStateService } from '../../services/game-state.service';
@@ -14,8 +13,7 @@ import { drawResultsImage } from '../../utils/results-image';
 /** The page's own dialogs: Share, Edit name, sign-in from a square tap, and the forced rename. The host box adds no layout. */
 @Component({
   selector: 'app-game-page-dialogs',
-  imports: [AuthModalComponent, FormsModule, ModalComponent, NgIconComponent, ShareDialogComponent],
-  providers: [provideIcons({ heroXMark })],
+  imports: [AuthModalComponent, FormsModule, ModalComponent, SheetHeaderComponent, ShareDialogComponent],
   host: { style: 'display: contents' },
   templateUrl: './game-page-dialogs.component.html',
   changeDetection: ChangeDetectionStrategy.Eager

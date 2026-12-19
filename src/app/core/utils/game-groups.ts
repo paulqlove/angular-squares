@@ -65,6 +65,11 @@ export function gameCountLabel(count: number): string {
   return `${count} ${count === 1 ? 'game' : 'games'}`;
 }
 
+/** "3 groups", for a Groups sheet's eyebrow. Empty with no groups, so the sheet shows no eyebrow. */
+export function groupCountLabel(count: number): string {
+  return count ? `${count} ${count === 1 ? 'group' : 'groups'}` : '';
+}
+
 /** The boards filed in one group, or every board when no group is picked. */
 export function gamesInGroup<T extends OpenListTarget>(boards: T[], groupId: string | null | undefined): T[] {
   return groupId ? boards.filter(board => board.openListId === groupId) : boards;

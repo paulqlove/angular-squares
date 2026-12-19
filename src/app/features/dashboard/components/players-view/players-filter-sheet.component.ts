@@ -3,6 +3,7 @@ import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { heroCheck, heroMagnifyingGlass, heroXMark } from '@ng-icons/heroicons/outline';
 
 import { ModalComponent } from '../../../../components/ui/modal/modal.component';
+import { SheetHeaderComponent } from '../../../../components/ui/modal/sheet-header.component';
 import { PlayersViewService } from '../../services/players-view.service';
 
 /** A game row in the sheet: `id` null is "All N games". */
@@ -17,19 +18,14 @@ interface GameRow {
  */
 @Component({
   selector: 'app-players-filter-sheet',
-  imports: [ModalComponent, NgIconComponent],
+  imports: [ModalComponent, NgIconComponent, SheetHeaderComponent],
   providers: [provideIcons({ heroCheck, heroMagnifyingGlass, heroXMark })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-modal [open]="players.filterOpen()" labelledBy="players-filter-title" phone="sheet" extraClass="flex max-h-[85dvh] flex-col text-qs-ink" (dismissed)="close()">
-      <div class="flex shrink-0 items-center justify-between gap-3 px-4 pt-2">
-        <h3 id="players-filter-title" class="text-xl font-semibold">Filter players</h3>
-        <button type="button" class="qs-btn qs-btn-ghost -mr-2 w-11 px-0 text-qs-muted hover:text-qs-ink" aria-label="Close" (click)="close()">
-          <ng-icon name="heroXMark" class="text-xl" aria-hidden="true"></ng-icon>
-        </button>
-      </div>
+      <app-sheet-header titleId="players-filter-title" [eyebrow]="playerCount()" (closed)="close()">Filter <span class="text-qs-accent">players</span></app-sheet-header>
 
-      <div class="shrink-0 px-4 pt-2">
+      <div class="shrink-0 px-6 pt-4">
         <label class="qs-search">
           <ng-icon name="heroMagnifyingGlass" class="qs-search-icon" aria-hidden="true"></ng-icon>
           <input type="search" placeholder="Find a player" aria-label="Find a player" enterkeyhint="search" data-autofocus [value]="players.search()" (input)="searchFor($event)" (keydown.enter)="close()" />
@@ -41,8 +37,8 @@ interface GameRow {
         </label>
       </div>
 
-      <p id="players-filter-games" class="qs-label shrink-0 px-4 pb-1 pt-5 text-qs-muted">Games</p>
-      <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4" role="radiogroup" aria-labelledby="players-filter-games">
+      <p id="players-filter-games" class="qs-label shrink-0 px-6 pb-1 pt-5 text-qs-muted">Games</p>
+      <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6" role="radiogroup" aria-labelledby="players-filter-games">
         @for (game of games(); track game.id; let first = $first) {
           <button
             type="button"
@@ -63,7 +59,7 @@ interface GameRow {
         }
       </div>
 
-      <div class="flex shrink-0 gap-2 border-t border-qs-line px-4 pb-4 pt-3">
+      <div class="flex shrink-0 gap-2 border-t border-qs-line px-6 pb-4 pt-3">
         <button type="button" class="qs-btn qs-btn-secondary w-28 shrink-0" (click)="players.clearFilters()">Clear</button>
         <button type="button" class="qs-btn qs-btn-ink min-w-0 flex-1" (click)="close()">Show players</button>
       </div>
@@ -77,6 +73,11 @@ export class PlayersFilterSheetComponent {
     ...this.players.boards().map(board => ({ id: board.id as string, label: board.name }))
   ]);
 
+  /** The eyebrow: how many players the search and game pick leave. */
+  protected readonly playerCount = computed<string>(() => {
+    const count = this.players.players().length;
+    return count === 1 ? '1 player' : `${count} players`;
+  });
   protected readonly players: PlayersViewService = inject(PlayersViewService);
 
   protected close(): void {

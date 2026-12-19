@@ -1,13 +1,5 @@
 <app-modal [open]="isOpen" labelledBy="manage-players-title" size="lg" extraClass="flex max-h-[85vh] flex-col overflow-hidden" (dismissed)="onDismiss()">
-  <div class="flex items-start justify-between gap-4 border-b border-qs-line px-6 pb-5 pt-6">
-    <div>
-      <p class="qs-eyebrow">{{ confirmedCount() }} of {{ getPlayersList().length }} confirmed</p>
-      <h2 id="manage-players-title" class="qs-title mt-2 text-3xl">Manage <span class="text-qs-accent">players</span></h2>
-    </div>
-    <button type="button" (click)="close()" class="qs-btn qs-btn-ghost -mr-2 w-11 px-0 text-qs-muted hover:text-qs-ink" aria-label="Close">
-      <ng-icon name="heroXMark" class="text-xl"></ng-icon>
-    </button>
-  </div>
+  <app-sheet-header titleId="manage-players-title" [eyebrow]="confirmedCount() + ' of ' + getPlayersList().length + ' confirmed'" (closed)="close()">Manage <span class="text-qs-accent">players</span></app-sheet-header>
 
   <div class="flex-1 overflow-y-auto px-6 py-4">
     @for (player of getPlayersList(); track player.name) {

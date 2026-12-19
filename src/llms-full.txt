@@ -145,7 +145,7 @@ No. QuarterScore never collects, holds, or pays out money. Hosts who track who b
 
 Source: https://quarterscore.com/super-bowl-squares
 
-Make the board before either team is known. Add the team names when the matchup is announced and keep the same link. It is free, and players do not need an account.
+Super Bowl squares is a 10 by 10 grid. Friends claim squares, the digits 0 to 9 are drawn for each team, and the last digit of each score at the end of every quarter picks the winning square. Make the board here before either team is known and keep the same link. It is free, and players do not need an account.
 
 QuarterScore is not affiliated with, endorsed by, or sponsored by the NFL, NBA, or NCAA. Team and event names are used only to describe the games.
 
@@ -182,6 +182,16 @@ In the historical table, 7 and 0 is the most common pair, at about 3.5 percent o
 
 The digits are drawn after names go on, so a good pair is luck. [Best numbers](https://quarterscore.com/best-squares-numbers) has the full table.
 
+### Super Bowl squares winning numbers, last five games
+
+These are the winning digit pairs at the end of the first quarter, halftime, the third quarter and the final score, from ESPN’s box scores.
+
+- Super Bowl LX, 2026, Seahawks 29, Patriots 13: 3 and 0, 9 and 0, 2 and 0, 9 and 3.
+- Super Bowl LIX, 2025, Eagles 40, Chiefs 22: 7 and 0, 4 and 0, 4 and 6, 0 and 2.
+- Super Bowl LVIII, 2024, Chiefs 25, 49ers 22 in overtime: 0 and 0, 3 and 0, 3 and 0, 5 and 2. Without overtime, the final square was 9 and 9.
+- Super Bowl LVII, 2023, Chiefs 38, Eagles 35: 7 and 7, 4 and 4, 1 and 7, 8 and 5.
+- Super Bowl LVI, 2022, Rams 23, Bengals 20: 7 and 3, 3 and 0, 6 and 0, 3 and 0.
+
 ### Print a paper Super Bowl squares board
 
 Want paper on the wall too? The [printable Super Bowl squares template](https://quarterscore.com/printable-football-squares) is a blank 100-square grid to print or download. Write names first, then draw the numbers.
@@ -194,7 +204,7 @@ Try your TV the day before. [Football squares on TV](https://quarterscore.com/fo
 
 ### Rules to post early
 
-Write down what you will do with overtime, with a square nobody claimed, and with a quarter that ends on the same digits as the one before. The how-to-play page is the short version you can send with the link.
+Write down what you will do with overtime, with a square nobody claimed, and with a quarter that ends on the same digits as the one before. [How to play](https://quarterscore.com/how-to-play) is the short version you can send with the link.
 
 Want practice before February? [NFL squares](https://quarterscore.com/nfl-squares) runs the same board for any regular-season or playoff game.
 
@@ -223,6 +233,14 @@ Each quarter’s square gets a share of the points: 20 percent for each of the f
 **Does overtime count toward the final square?**
 
 Most groups count overtime toward the final score, so the last square uses the score at the end of the game. Post your rule on the board before kickoff.
+
+**What if not every square is claimed?**
+
+You can still play. If a quarter lands on a square nobody claimed, the host’s rule moves those points: into the final quarter, or shared across the other quarters. QuarterScore does it for you. A 50 or 25 square board fills faster for a small group.
+
+**Do you need to know football to play Super Bowl squares?**
+
+No. You claim a square and the drawn digits decide the rest. Anyone at the party can follow along by checking the score at the end of each quarter.
 
 ## Thanksgiving football squares
 
