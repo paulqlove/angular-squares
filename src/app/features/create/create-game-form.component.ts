@@ -1,6 +1,6 @@
 import { MaxSquaresFieldComponent } from '../../components/ui/max-squares-field/max-squares-field.component';
 import { autoRunLabel } from '../../core/utils/auto-manage';
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, ViewChild, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EmptyQuarterRuleComponent } from '../../components/ui/empty-quarter-rule/empty-quarter-rule.component';
 import { DEFAULT_EMPTY_QUARTER_RULE, EmptyQuarterRule, QuarterSplit, SPLIT_PRESETS, isValidSplit } from '../../core/plans';
@@ -91,6 +91,8 @@ export class CreateGameFormComponent implements OnChanges, OnInit {
   selectedEspnGameId = '';
   selectedSport: SportType | 'custom' = 'nfl';
   readonly splitPresets = SPLIT_PRESETS;
+  /** The scrolling field area; each step starts at its top. */
+  @ViewChild('fields') fieldsRef?: ElementRef<HTMLElement>;
 
   private autoName = '';
   /** The co-host a group pick put in the field, and that group's name; null once the host types their own. */
@@ -227,12 +229,19 @@ export class CreateGameFormComponent implements OnChanges, OnInit {
     }
   }
 
+  /** Details (the last step, by 0-based index) is the one step Next can skip past with a required field empty: the name. */
+  stepNeedsName(index: number): boolean {
+    return index === this.stepTitles.length - 1 && !this.newGameName.trim();
+  }
+
   /** Moves to a step (1 to 4) and puts focus on its heading for keyboard and screen reader users. */
   goTo(next: number): void {
     const target = Math.min(this.stepTitles.length, Math.max(1, next));
     if (target === this.step()) return;
     this.step.set(target);
     setTimeout(() => {
+      // The field area is shared by every step, so a step scrolled down would open the next one partway down.
+      if (this.fieldsRef) this.fieldsRef.nativeElement.scrollTop = 0;
       const name = document.getElementById('new-game-name');
       (target === this.stepTitles.length && name && !this.newGameName.trim() ? name : document.getElementById('create-step-heading'))?.focus({ preventScroll: true });
     });
