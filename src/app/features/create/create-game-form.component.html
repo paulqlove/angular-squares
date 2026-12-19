@@ -130,6 +130,7 @@
             id="new-game-name"
             type="text"
             [(ngModel)]="newGameName"
+            (blur)="nameTouched.set(true)"
             placeholder="Super Bowl party"
             class="qs-input"
             [class.qs-input-error]="gameNameError()"
