@@ -86,6 +86,21 @@ describe('CreateGameFormComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Name your game to create it.');
   });
 
+  it('marks the Details bar segment as a warning, with words, while the name is empty', () => {
+    const fixture = TestBed.createComponent(CreateGameFormComponent);
+    const c = fixture.componentInstance;
+    c.step.set(4);
+    fixture.detectChanges();
+    const segments = fixture.nativeElement.querySelectorAll('[role="progressbar"] span');
+    expect(segments[3].classList).toContain('bg-qs-warn');
+    expect(segments[2].classList).toContain('bg-qs-accent');
+    expect(fixture.nativeElement.textContent).toContain('Name needed');
+    c.newGameName = 'Party';
+    fixture.detectChanges();
+    expect(segments[3].classList).toContain('bg-qs-accent');
+    expect(fixture.nativeElement.textContent).not.toContain('Name needed');
+  });
+
   it('shows the Group picker on Details only for Season Pass hosts, starting on No group', () => {
     const fixture = TestBed.createComponent(CreateGameFormComponent);
     fixture.componentInstance.step.set(4);
