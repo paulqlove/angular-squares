@@ -79,7 +79,7 @@ const CLOSE_MS = 220;
         @if (phone()) {
           <span class="mx-auto mb-2 mt-2.5 block h-1 w-10 rounded bg-qs-line-strong" aria-hidden="true"></span>
         }
-        <app-sheet-header titleId="your-games-title" (closed)="close()">Your <span class="text-qs-accent">games</span></app-sheet-header>
+        <app-sheet-header titleId="your-games-title" [eyebrow]="rows().length ? countLabel() : ''" (closed)="close()">Your <span class="text-qs-accent">games</span></app-sheet-header>
         <div class="px-3 pb-4 pt-2" style="--yg-start: 80ms">
           <ng-container *ngTemplateOutlet="body"></ng-container>
         </div>
