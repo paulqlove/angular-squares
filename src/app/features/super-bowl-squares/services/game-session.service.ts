@@ -93,6 +93,8 @@ export class GameSessionService {
   private readonly gameService: GameService = inject(GameService);
   private gameSub: Subscription | null = null;
   private hostBoardIds: string[] = [];
+  /** The board whose dashboard entry was checked, so each board is checked once per visit. */
+  private hostListingCheckedFor: string = '';
   private readonly names: PlayerNameService = inject(PlayerNameService);
   private openBoardsFor: string = '';
   private openBoardsLoad: Promise<OpenBoardRow[]> | null = null;
@@ -134,6 +136,7 @@ export class GameSessionService {
       this.adStampDone = true;
       void this.stampAdFree();
     }
+    this.ensureHostListing(data);
 
     this.players.assignMissingColors();
     state.calculatePlayerStats();
@@ -151,6 +154,15 @@ export class GameSessionService {
     this.draw.initDisplayNumbers();
     // Play the number reveal the first time this browser sees these numbers
     this.draw.checkAndPlayAnimation();
+  }
+
+  /** A board its owner opens goes back on their dashboard if its entry there is missing (it would show only in Your games). */
+  private ensureHostListing(data: GameData): void {
+    const state = this.state;
+    const uid = this.authService.currentUser()?.uid;
+    if (!uid || data.ownerId !== uid || this.hostListingCheckedFor === state.gameId) return;
+    this.hostListingCheckedFor = state.gameId;
+    this.gameService.ensureHostListing(uid, state.gameId, data).catch(() => undefined);
   }
 
   /**

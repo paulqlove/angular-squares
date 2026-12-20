@@ -3,6 +3,7 @@ import { get, ref, remove, set } from 'firebase/database';
 import { GameData, GameListItem } from '../utils/game-data';
 import { readGameIndexVisits, renamePlayerInGame, sortGameIdsNewestFirst, toGameListItem } from '../utils/game-parse';
 import { withCoHostEmails } from '../utils/group-cohost';
+import { hostListing } from '../utils/host-listing';
 import type { RecentVisit } from '../utils/recent-games';
 import { AuthService } from './auth.service';
 import { GameDatabaseService } from './game-database.service';
@@ -27,6 +28,17 @@ export class UserGamesService {
       joinedAt: Date.now(),
       gameName
     });
+  }
+
+  /**
+   * Puts a board back on its host's dashboard list when the entry is missing, so it shows there with Delete. Boards made
+   * before the create became one save could miss it. Reads the one entry; writes only when it isn't there.
+   */
+  public async ensureHostListing(userId: string, gameId: string, game: Pick<GameData, 'createdAt' | 'name'>): Promise<void> {
+    if (!this.database.isBrowser || this.authService.previewRole() !== 'actual') return;
+    const listingRef = ref(this.database.db, `users/${userId}/games/${gameId}`);
+    if ((await get(listingRef)).exists()) return;
+    await set(listingRef, hostListing(game));
   }
 
   /** Boards the user joined (not owned), newest first, read in parallel. */

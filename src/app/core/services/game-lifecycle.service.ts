@@ -1,9 +1,10 @@
 import { Injectable, inject } from '@angular/core';
-import { get, increment, ref, serverTimestamp, set, update } from 'firebase/database';
+import { get, increment, ref, serverTimestamp, update } from 'firebase/database';
 import { DEFAULT_EMPTY_QUARTER_RULE, EmptyQuarterRule, QuarterSplit } from '../plans';
 import { BoardSize, GameData, SportType, getBoardDimensions } from '../utils/game-data';
 import { generateGameId, isLinkableEspnId } from '../utils/game-parse';
 import { GameManager, coHostWrites } from '../utils/group-cohost';
+import { newBoardWrites } from '../utils/new-board-writes';
 import { isListKey } from '../utils/open-lists';
 import { shuffleSquares, smallerBoardSizes } from '../utils/shuffle-squares';
 import { AuthService } from './auth.service';
@@ -80,22 +81,8 @@ export class GameLifecycleService {
       ...(openListId ? { openListId } : {})
     };
 
-    // The server sets createdAt and the board takes the host's one active-board slot in the same write,
-    // so the rules can hold free hosts to one board at a time. A co-host's email is saved where only the
-    // owner (and that email's account) can read it.
-    const email = managerEmail?.trim();
-    await update(ref(this.database.db), {
-      [`games/${gameId}`]: { ...defaultGameData, createdAt: serverTimestamp() },
-      [`activeBoards/${ownerId}`]: gameId,
-      ...(email ? { [`gameCoHosts/${ownerId}/${gameId}`]: email } : {})
-    });
-
-    // Also add to user's games list
-    const userGameRef = ref(this.database.db, `users/${ownerId}/games/${gameId}`);
-    await set(userGameRef, {
-      createdAt: defaultGameData.createdAt,
-      name: defaultGameData.name
-    });
+    // One save: the board, the host's active-board slot and the board's entry on the host's dashboard list
+    await update(ref(this.database.db), newBoardWrites({ game: defaultGameData, gameId, managerEmail, ownerId }, serverTimestamp()));
 
     if (espnEventId) {
       // The board already exists. A failed index write is repaired when the

@@ -90,6 +90,11 @@ export class GameService {
     return this.lifecycle.deleteGame(gameId, ownerId);
   }
 
+  /** Puts a board the user owns back on their dashboard list if its entry is missing. */
+  public ensureHostListing(userId: string, gameId: string, game: Pick<GameData, 'createdAt' | 'name'>): Promise<void> {
+    return this.userGames.ensureHostListing(userId, gameId, game);
+  }
+
   public ensureLiveGameIndex(gameId: string, espnEventId: string, espnSport: SportType = 'nfl'): Promise<void> {
     return this.liveGameIndex.ensureLiveGameIndex(gameId, espnEventId, espnSport);
   }
