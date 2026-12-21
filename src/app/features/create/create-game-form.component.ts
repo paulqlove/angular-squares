@@ -3,6 +3,7 @@ import { autoRunLabel } from '../../core/utils/auto-manage';
 import { Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, ViewChild, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EmptyQuarterRuleComponent } from '../../components/ui/empty-quarter-rule/empty-quarter-rule.component';
+import { SplitReadoutComponent } from '../../components/ui/split-readout/split-readout.component';
 import { DEFAULT_EMPTY_QUARTER_RULE, EmptyQuarterRule, QuarterSplit, SPLIT_PRESETS, isValidSplit } from '../../core/plans';
 import { EspnGame, EspnService, SportType } from '../../core/services/espn.service';
 import { SanitizationService } from '../../core/services/sanitization.service';
@@ -13,7 +14,7 @@ import {
 import { GameGroup, GroupChoice, inGroup } from '../../core/utils/game-groups';
 import { fillCoHost, validCoHost } from '../../core/utils/group-cohost';
 import { CreateGameCoHostComponent } from './create-game-cohost.component';
-import { SPLIT_QUARTERS, splitBreakdown, splitLabel, splitPercents, splitPresetId, splitRemaining } from '../../core/utils/split-edit';
+import { SPLIT_QUARTERS, splitLabel, splitPercents, splitPresetId, splitRemaining } from '../../core/utils/split-edit';
 import { CreateGameFooterComponent } from './create-game-footer.component';
 import {
   BOARD_SIZE_OPTIONS, PRICE_PRESETS, matchup, openBoardPreview, stubGame, formatSummaryLine
@@ -36,7 +37,7 @@ export interface CreateGameSubmit {
   selector: 'app-create-game-form',
   imports: [
     MaxSquaresFieldComponent, FormsModule, EmptyQuarterRuleComponent,
-    CreateGamePickComponent, CreateGameOptionsComponent, CreateGameFooterComponent, CreateGameCoHostComponent
+    CreateGamePickComponent, CreateGameOptionsComponent, CreateGameFooterComponent, CreateGameCoHostComponent, SplitReadoutComponent
   ],
   host: { class: 'contents' },
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -61,7 +62,7 @@ export class CreateGameFormComponent implements OnChanges, OnInit {
 
   readonly boardSizeOptions = BOARD_SIZE_OPTIONS;
   /** Free hosts always play the classic split. */
-  readonly classicSplitBreakdown = splitBreakdown(splitPercents(null));
+  readonly classicSplit = splitPercents(null);
   /** The steps of the form; Create works from any of them. */
   readonly stepTitles = ['Your game', 'Board', 'Scoring', 'Details'];
   step = signal(1);
@@ -134,10 +135,6 @@ export class CreateGameFormComponent implements OnChanges, OnInit {
 
   newGameActivePreset(): string {
     return splitPresetId(this.newGameSplitPct);
-  }
-
-  newGameSplitBreakdown(): string {
-    return splitBreakdown(this.newGameSplitPct);
   }
 
   newGameSplitRemaining(): string {
