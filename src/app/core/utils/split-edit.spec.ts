@@ -1,4 +1,4 @@
-import { splitLabel, splitPercents, splitPresetId, splitRemaining, splitTenths, splitToSave } from './split-edit';
+import { splitBreakdown, splitLabel, splitPercents, splitPresetId, splitRemaining, splitTenths, splitToSave } from './split-edit';
 
 describe('split editing', () => {
   it('opens on the saved split, or the classic split when none is saved', () => {
@@ -21,5 +21,10 @@ describe('split editing', () => {
     expect(splitPresetId({ q1: 15, q2: 15, q3: 30, q4: 40 })).toBe('custom');
     expect(splitLabel({ q1: 20, q2: 20, q3: 20, q4: 25 })).toBe('20 / 20 / 20 / 25');
     expect(splitRemaining({ q1: 20, q2: 20, q3: 20, q4: 25 })).toBe('15%');
+  });
+
+  it('spells out what each quarter is worth', () => {
+    expect(splitBreakdown({ q1: 20, q2: 30, q3: 20, q4: 30 })).toBe('Q1 20% · Q2 30% · Q3 20% · Q4 30%');
+    expect(splitBreakdown({ q1: 12.5, q2: 27.5, q3: 0, q4: 60 })).toBe('Q1 12.5% · Q2 27.5% · Q3 0% · Q4 60%');
   });
 });

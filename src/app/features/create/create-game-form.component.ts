@@ -13,7 +13,7 @@ import {
 import { GameGroup, GroupChoice, inGroup } from '../../core/utils/game-groups';
 import { fillCoHost, validCoHost } from '../../core/utils/group-cohost';
 import { CreateGameCoHostComponent } from './create-game-cohost.component';
-import { SPLIT_QUARTERS, splitLabel, splitPresetId, splitRemaining } from '../../core/utils/split-edit';
+import { SPLIT_QUARTERS, splitBreakdown, splitLabel, splitPercents, splitPresetId, splitRemaining } from '../../core/utils/split-edit';
 import { CreateGameFooterComponent } from './create-game-footer.component';
 import {
   BOARD_SIZE_OPTIONS, PRICE_PRESETS, matchup, openBoardPreview, stubGame, formatSummaryLine
@@ -60,6 +60,8 @@ export class CreateGameFormComponent implements OnChanges, OnInit {
   @Output() submitted = new EventEmitter<CreateGameSubmit>();
 
   readonly boardSizeOptions = BOARD_SIZE_OPTIONS;
+  /** Free hosts always play the classic split. */
+  readonly classicSplitBreakdown = splitBreakdown(splitPercents(null));
   /** The steps of the form; Create works from any of them. */
   readonly stepTitles = ['Your game', 'Board', 'Scoring', 'Details'];
   step = signal(1);
@@ -132,6 +134,10 @@ export class CreateGameFormComponent implements OnChanges, OnInit {
 
   newGameActivePreset(): string {
     return splitPresetId(this.newGameSplitPct);
+  }
+
+  newGameSplitBreakdown(): string {
+    return splitBreakdown(this.newGameSplitPct);
   }
 
   newGameSplitRemaining(): string {

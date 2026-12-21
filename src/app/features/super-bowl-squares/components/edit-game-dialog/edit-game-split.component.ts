@@ -4,7 +4,7 @@ import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { heroLockClosed } from '@ng-icons/heroicons/outline';
 
 import { QuarterSplit, SPLIT_PRESETS, isValidSplit } from '../../../../core/plans';
-import { SPLIT_QUARTERS, SplitPercents, splitLabel, splitPresetId, splitRemaining, splitTenths } from '../../../../core/utils/split-edit';
+import { SPLIT_QUARTERS, SplitPercents, splitBreakdown, splitLabel, splitPresetId, splitRemaining, splitTenths } from '../../../../core/utils/split-edit';
 
 /** Edit game's Quarter split: presets, Custom, and the running total. Locked without a Season Pass or once drawn. */
 @Component({
@@ -17,7 +17,7 @@ import { SPLIT_QUARTERS, SplitPercents, splitLabel, splitPresetId, splitRemainin
       <span class="qs-label text-qs-muted">Quarter split</span>
       @if (!canCustomSplit() || splitLocked()) {
         <div class="flex items-center justify-between gap-3 rounded-inner border border-qs-line bg-qs-panel-2 px-3 py-2.5">
-          <span class="font-mono text-sm tabular-nums text-qs-ink">{{ label() }}</span>
+          <span class="font-mono text-sm tabular-nums text-qs-ink">{{ breakdown() }}</span>
           <ng-icon name="heroLockClosed" class="text-base text-qs-muted"></ng-icon>
         </div>
         <p class="text-xs text-qs-muted">
@@ -40,9 +40,13 @@ import { SPLIT_QUARTERS, SplitPercents, splitLabel, splitPresetId, splitRemainin
             }
           </div>
         }
-        <p class="text-xs tabular-nums" [class]="valid() ? 'text-qs-muted' : 'text-qs-bad'">
-          {{ label() }} · {{ valid() ? 'Totals 100%' : 'Must total 100% (' + remaining() + ' left), one decimal at most' }}
-        </p>
+        @if (!valid()) {
+          <p class="text-xs tabular-nums text-qs-bad">{{ label() }} · Must total 100% ({{ remaining() }} left), one decimal at most</p>
+        } @else if (presetId() === 'custom') {
+          <p class="text-xs text-qs-muted">Totals 100%</p>
+        } @else {
+          <p class="font-mono text-sm tabular-nums text-qs-ink">{{ breakdown() }}</p>
+        }
       }
     </div>
   `
@@ -52,6 +56,7 @@ export class EditGameSplitComponent {
   public readonly pct = model.required<SplitPercents>();
   public readonly splitLocked = input<boolean>(false);
 
+  protected readonly breakdown = computed<string>(() => splitBreakdown(this.pct()));
   protected readonly customOpen = signal<boolean>(false);
   protected readonly label = computed<string>(() => splitLabel(this.pct()));
   protected readonly presetId = computed<string>(() => splitPresetId(this.pct()));
