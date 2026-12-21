@@ -3,24 +3,23 @@ import { FormsModule } from '@angular/forms';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { heroLockClosed } from '@ng-icons/heroicons/outline';
 
+import { SplitReadoutComponent } from '../../../../components/ui/split-readout/split-readout.component';
 import { QuarterSplit, SPLIT_PRESETS, isValidSplit } from '../../../../core/plans';
 import { SPLIT_QUARTERS, SplitPercents, splitLabel, splitPresetId, splitRemaining, splitTenths } from '../../../../core/utils/split-edit';
 
 /** Edit game's Quarter split: presets, Custom, and the running total. Locked without a Season Pass or once drawn. */
 @Component({
   selector: 'app-edit-game-split',
-  imports: [FormsModule, NgIconComponent],
+  imports: [FormsModule, NgIconComponent, SplitReadoutComponent],
   providers: [provideIcons({ heroLockClosed })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-col gap-2">
       <span class="qs-label text-qs-muted">Quarter split</span>
       @if (!canCustomSplit() || splitLocked()) {
-        <div class="flex items-center justify-between gap-3 rounded-inner border border-qs-line bg-qs-panel-2 px-3 py-2.5">
-          <span class="font-mono text-sm tabular-nums text-qs-ink">{{ label() }}</span>
-          <ng-icon name="heroLockClosed" class="text-base text-qs-muted"></ng-icon>
-        </div>
-        <p class="text-xs text-qs-muted">
+        <app-split-readout [pct]="pct()"></app-split-readout>
+        <p class="flex items-center gap-1.5 text-xs text-qs-muted">
+          <ng-icon name="heroLockClosed" class="text-sm"></ng-icon>
           {{ !canCustomSplit() ? 'Custom splits come with the Season Pass.' : 'The split locks once numbers are drawn.' }}
         </p>
       } @else {
@@ -40,9 +39,13 @@ import { SPLIT_QUARTERS, SplitPercents, splitLabel, splitPresetId, splitRemainin
             }
           </div>
         }
-        <p class="text-xs tabular-nums" [class]="valid() ? 'text-qs-muted' : 'text-qs-bad'">
-          {{ label() }} · {{ valid() ? 'Totals 100%' : 'Must total 100% (' + remaining() + ' left), one decimal at most' }}
-        </p>
+        @if (!valid()) {
+          <p class="text-xs tabular-nums text-qs-bad">{{ label() }} · Must total 100% ({{ remaining() }} left), one decimal at most</p>
+        } @else if (presetId() === 'custom') {
+          <p class="text-xs text-qs-muted">Totals 100%</p>
+        } @else {
+          <app-split-readout class="mt-1" [pct]="pct()"></app-split-readout>
+        }
       }
     </div>
   `

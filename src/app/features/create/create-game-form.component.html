@@ -89,9 +89,8 @@
   <div>
   <h3 class="qs-label text-qs-muted">Quarter split</h3>
   @if (!customSplitsAllowed) {
-    <p class="mt-2 text-sm text-qs-muted">
-      <span class="font-mono tabular-nums text-qs-ink">20 / 20 / 20 / 40</span> · Custom splits come with the Season Pass.
-    </p>
+    <app-split-readout class="mt-2" [pct]="classicSplit"></app-split-readout>
+    <p class="mt-2 text-xs text-qs-muted">Custom splits come with the Season Pass.</p>
   } @else {
   <div class="mt-2 flex flex-wrap gap-2">
     @for (preset of splitPresets; track preset.id) {
@@ -111,6 +110,10 @@
   }
   @if (!newGameSplitValid()) {
     <p class="mt-2 text-xs tabular-nums text-qs-bad">{{ newGameSplitText() }} · Must total 100% ({{ newGameSplitRemaining() }} left)</p>
+  } @else if (newGameActivePreset() === 'custom') {
+    <p class="mt-2 text-xs text-qs-muted">Totals 100%</p>
+  } @else {
+    <app-split-readout class="mt-3" [pct]="newGameSplitPct"></app-split-readout>
   }
   }
   </div>

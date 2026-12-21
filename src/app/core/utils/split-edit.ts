@@ -38,6 +38,11 @@ export function splitLabel(pct: SplitPercents): string {
   return [pct.q1, pct.q2, pct.q3, pct.q4].map(v => (Math.round(Number(v) * 10) / 10).toString()).join(' / ');
 }
 
+/** What each quarter is worth: [{ label: 'Q1', value: '20%' }, ...]. */
+export function splitCells(pct: SplitPercents): { label: string; value: string }[] {
+  return SPLIT_QUARTERS.map(q => ({ label: q.label, value: `${Math.round(Number(pct[q.key]) * 10) / 10}%` }));
+}
+
 /** "15%": what is still needed to reach 100%. */
 export function splitRemaining(pct: SplitPercents): string {
   const total = SPLIT_QUARTERS.reduce((sum, q) => sum + (Number(pct[q.key]) || 0), 0);
