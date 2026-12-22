@@ -54,8 +54,8 @@ import { ReadingEndComponent, ReadingHeaderComponent, ReadingPageComponent, Read
                   <thead>
                     <tr>
                       <th scope="col" class="sticky left-0 z-20 whitespace-nowrap bg-qs-panel-2 p-2 text-left qs-label text-qs-muted">
-                        <span class="block">Away \\</span>
-                        <span class="mt-1 block">Home</span>
+                        <span class="flex items-center justify-end gap-1">Home<span class="text-base leading-none" aria-hidden="true">→</span></span>
+                        <span class="mt-1 flex items-center gap-1"><span class="text-base leading-none" aria-hidden="true">↓</span>Away</span>
                       </th>
                       @for (digit of digits; track digit) {
                         <th scope="col" class="bg-qs-tile p-2 text-xs font-medium text-qs-tile-ink">{{ digit }}</th>
