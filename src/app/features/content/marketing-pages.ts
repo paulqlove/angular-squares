@@ -572,29 +572,92 @@ export const MARKETING_PAGES: Record<string, MarketingPage> = {
     id: 'nfl-playoff-squares',
     path: '/nfl-playoff-squares',
     title: 'NFL Playoff Squares: Free Board for Each Playoff Game — QuarterScore',
-    description: 'NFL playoff squares for wild card weekend, the divisional round, and the conference championships. One board per game, same link style all January.',
+    description: 'Free NFL playoff squares for wild card weekend, the divisional round and the conference championships. Make a 100, 50 or 25 square board for each game and share one link.',
     h1: 'NFL playoff squares',
     eyebrow: 'Postseason',
-    lede: 'Playoff games are an easy reason to run another board. Give each game its own.',
+    lede: 'Twelve games over three weekends, and every one of them matters. Give each game its own board, share the link, and see who wins each quarter.',
     heroHtml: pageFacts([['Wild card', 'January 16–18, 2027'], ['Divisional', 'January 23–24, 2027'], ['Conference', 'January 31, 2027']]),
     published: '2026-11-01',
     sections: [
       {
-        heading: 'One board per game',
+        heading: 'Why the playoffs suit a squares board',
         paragraphs: [
-          'A weekend can have several games. Give each its own board so the quarter winners stay attached to the right score, and share the links in one message labeled by kickoff.'
+          'Every playoff game is win or go home, so people who skipped the regular season tune in. A square gives the friend who does not follow football a reason to watch, because the last digit of each score decides it, not who knows the teams.',
+          'Matchups are set only days before each round. Squares does not need the teams, so make the board now, collect names, and add the teams when they are known. It is the same board as [NFL squares](/nfl-squares) all season.'
+        ]
+      },
+      {
+        heading: 'Wild card weekend squares: one board per game',
+        paragraphs: [
+          'Wild card weekend has six games from Saturday to Monday, and the divisional round has four. A board follows one game’s score, so each game gets its own board and link. Share the links in one message labeled by kickoff.',
+          'Want just one board? Pick the game your group will watch together and put everyone on it. Free hosts get one game a season. The Season Pass runs up to 25 boards at once, enough for every playoff game.'
+        ]
+      },
+      {
+        heading: 'Set it up on your phone',
+        paragraphs: [
+          'Anyone you send the link to can claim a square by typing a name, with no account. Only the host signs in, to save the board.'
+        ],
+        bullets: [
+          'Tap Create a board and pick 100, 50 or 25 squares.',
+          'Add the two teams, or leave them for later if the matchup is not set.',
+          'Sign in to save it, then share the link or the six-character code.',
+          'When the squares are claimed, lock the board and draw the numbers.'
+        ],
+        videoIntro: 'Watch a host make a board in 30 seconds.',
+        video: HOWTO_VIDEOS.createBoard
+      },
+      {
+        heading: 'Splitting the points on a long playoff day',
+        paragraphs: [
+          'Each board splits its points on its own: 20 percent for each of the first three quarters and 40 percent for the final score. These are points, never money.',
+          'Season Pass hosts can pick a different split for each board. On a day with two or three games, the Half & Final only split keeps the early game simple: people check in at halftime and at the end, then move to the next game. Even gives every quarter 25 percent, for a game people drift in and out of.'
+        ]
+      },
+      {
+        heading: 'Carry your group from wild card to the conference games',
+        paragraphs: [
+          'Season Pass hosts can reset a finished board for the next round. Squares, numbers and scores clear, players keep the same link, and everyone claims squares again for the new game.',
+          'The More tab on each board can list your other open boards, so players hop from one game to the next without a new link.'
         ]
       },
       {
         heading: 'Use January as a practice run',
         paragraphs: [
-          'If you will also play on February 14, use a playoff board to settle the house rules. Decide overtime and empty squares once, then copy that note onto the big-game board.'
+          'If you will also play on February 14, use a playoff board to settle the house rules. Decide overtime and empty squares once, then copy that note onto your [Super Bowl squares](/super-bowl-squares) board. You can make that board before the matchup is set.'
         ]
+      }
+    ],
+    faqs: [
+      {
+        question: 'When are the 2027 NFL playoffs?',
+        answer: 'Wild card weekend is January 16 to 18, 2027, with six games. The divisional round is January 23 and 24, with four. Both conference championships are on Sunday, January 31. Super Bowl LXI follows on February 14.'
+      },
+      {
+        question: 'Can I make a playoff squares board before the matchup is set?',
+        answer: 'Yes. Squares does not need the teams. Make the board, share the link and collect names. When the matchup is set, add the team names and keep the same link.'
+      },
+      {
+        question: 'Can one squares board cover the whole wild card weekend?',
+        answer: 'No. A board follows one game’s score, so each game gets its own board. If you only want one board, pick the game your group will watch together.'
+      },
+      {
+        question: 'How many playoff boards can I run?',
+        answer: 'Free hosts get one game a season. The Season Pass runs up to 25 boards at once, enough for every playoff game.'
+      },
+      {
+        question: 'Does overtime count in playoff squares?',
+        answer: 'On a board linked to the live game, the final square uses the final score, overtime included. Post your rule before kickoff so nobody is surprised.'
+      },
+      {
+        question: 'Do players need an account?',
+        answer: 'No. Anyone with the link can claim a square by typing a name. Only the host signs in, to save and run the board.'
       }
     ],
     related: [
       { path: '/nfl-squares', label: 'NFL squares', text: 'The regular-season version of the same board.' },
       { path: '/super-bowl-squares', label: 'Super Bowl squares', text: 'Where the January boards are headed.' },
+      { path: '/teams', label: 'Football squares by team', text: 'Each team’s next game and a printable board.' },
       { path: '/college-football-squares', label: 'College football squares', text: 'The playoff and bowl boards on the same weekend stretch.' },
       { path: '/how-to-play', label: 'How to play', text: 'Send this with the link so new people can follow.' }
     ],
