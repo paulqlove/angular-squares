@@ -1,4 +1,6 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { NgIconComponent, provideIcons } from '@ng-icons/core';
+import { heroArrowDown, heroArrowRight } from '@ng-icons/heroicons/outline';
 import { BreadcrumbItem, SeoService } from '../../core/services/seo.service';
 import { pageModified } from '../../core/utils/page-dates';
 import { SQUARES_PROBABILITIES } from '../super-bowl-squares/utils/probability.utils';
@@ -8,7 +10,8 @@ import { ReadingEndComponent, ReadingHeaderComponent, ReadingPageComponent, Read
 
 @Component({
     selector: 'app-best-numbers',
-    imports: [ReadingPageComponent, ReadingHeaderComponent, ReadingSectionComponent, ReadingEndComponent],
+    imports: [NgIconComponent, ReadingPageComponent, ReadingHeaderComponent, ReadingSectionComponent, ReadingEndComponent],
+    providers: [provideIcons({ heroArrowDown, heroArrowRight })],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-reading-page [breadcrumbs]="breadcrumbs">
@@ -54,8 +57,8 @@ import { ReadingEndComponent, ReadingHeaderComponent, ReadingPageComponent, Read
                   <thead>
                     <tr>
                       <th scope="col" class="sticky left-0 z-20 whitespace-nowrap bg-qs-panel-2 p-2 text-left qs-label text-qs-muted">
-                        <span class="flex items-center justify-end gap-1">Home<span class="text-base leading-none" aria-hidden="true">→</span></span>
-                        <span class="mt-1 flex items-center gap-1"><span class="text-base leading-none" aria-hidden="true">↓</span>Away</span>
+                        <span class="flex items-center justify-end gap-1">Home<ng-icon name="heroArrowRight" class="shrink-0 text-sm" aria-hidden="true"></ng-icon></span>
+                        <span class="mt-1 flex items-center gap-1"><ng-icon name="heroArrowDown" class="shrink-0 text-sm" aria-hidden="true"></ng-icon>Away</span>
                       </th>
                       @for (digit of digits; track digit) {
                         <th scope="col" class="bg-qs-tile p-2 text-xs font-medium text-qs-tile-ink">{{ digit }}</th>
