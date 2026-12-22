@@ -47,13 +47,16 @@ import { ReadingEndComponent, ReadingHeaderComponent, ReadingPageComponent, Read
         <p class="text-sm text-qs-muted md:hidden">Scroll sideways to read every digit.</p>
         <div wide class="space-y-4">
               <div class="overflow-x-auto" tabindex="0" aria-label="Historical digit table. Scroll sideways if needed.">
-                <table class="w-full min-w-[44rem] border-collapse text-center font-mono text-sm">
+                <table class="w-full border-collapse text-center font-mono text-sm">
                   <caption class="sr-only">
                     Historical frequency of each away last digit and home last digit pair, in percent.
                   </caption>
                   <thead>
                     <tr>
-                      <th scope="col" class="bg-qs-panel-2 p-2 text-left qs-label text-qs-muted">Away \\ Home</th>
+                      <th scope="col" class="sticky left-0 z-20 whitespace-nowrap bg-qs-panel-2 p-2 text-left qs-label text-qs-muted">
+                        <span class="block">Away \\</span>
+                        <span class="mt-1 block">Home</span>
+                      </th>
                       @for (digit of digits; track digit) {
                         <th scope="col" class="bg-qs-tile p-2 text-xs font-medium text-qs-tile-ink">{{ digit }}</th>
                       }
@@ -62,7 +65,7 @@ import { ReadingEndComponent, ReadingHeaderComponent, ReadingPageComponent, Read
                   <tbody>
                     @for (away of digits; track away) {
                       <tr>
-                        <th scope="row" class="bg-qs-tile p-2 text-xs font-medium text-qs-tile-ink">{{ away }}</th>
+                        <th scope="row" class="sticky left-0 z-10 bg-qs-tile p-2 text-xs font-medium text-qs-tile-ink">{{ away }}</th>
                         @for (home of digits; track home) {
                           <td [class]="cellClass(share(away, home))" class="border border-qs-line p-2 font-medium">
                             {{ share(away, home).toFixed(1) }}
