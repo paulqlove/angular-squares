@@ -288,7 +288,7 @@ export class PartyGamesComponent {
   constructor() {
     this.seo.apply({
       title: '15 Super Bowl Party Games and Ideas 2027: Free Printables — QuarterScore',
-      description: 'Free Super Bowl party games and ideas for 2027: an online squares board, a printable prop sheet, commercial bingo cards, games for kids and easy ideas for people who don’t watch football.',
+      description: 'Free Super Bowl party games and ideas for 2027: an online squares board, a printable prop sheet, commercial bingo, games for kids and non-football fans.',
       path: PATH,
       headline: 'Super Bowl party games and ideas 2027',
       ogType: 'article',
