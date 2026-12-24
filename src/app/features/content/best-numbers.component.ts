@@ -29,20 +29,19 @@ interface ScoreGrid {
         eyebrow="Football squares hit rates"
         title="Best Super Bowl squares numbers"
         [updated]="updated"
-        lede="You drew 7 and 0, and someone across the room groans at their 2 and 5. Some last digits do come up more often than others, and the best ones change by quarter. It all describes the past, not your game."
+        lede="You drew 7 and 0, and someone across the room groans at their 2 and 5. Some squares really do hit more than others, and the best one changes as the game goes on."
       ></app-reading-header>
 
       <app-reading-section heading="The short answer" headingId="answer-heading">
         <p>
-          For a final score, the best square is {{ pairName(bestPairs[0]) }}. It has hit in about
-          {{ bestPairs[0].share.toFixed(1) }} percent of NFL games. Next come {{ pairName(bestPairs[1]) }} at
-          {{ bestPairs[1].share.toFixed(1) }} and {{ pairName(bestPairs[2]) }} at about {{ bestPairs[2].share.toFixed(1) }}.
-          The worst is {{ pairName(worstPairs[0]) }}, which rounds to {{ worstPairs[0].share.toFixed(1) }}, then
-          {{ pairName(worstPairs[1]) }} at {{ worstPairs[1].share.toFixed(1) }}. An average square is 1 percent.
+          The best square for the final score is {{ pairName(bestPairs[0]) }}. It has hit in about
+          {{ bestPairs[0].share.toFixed(1) }} percent of NFL games, when an average square hits in 1 percent. Next best is
+          {{ pairName(bestPairs[1]) }}, then {{ pairName(bestPairs[2]) }}. The one nobody wants is
+          {{ pairName(worstPairs[0]) }}, and {{ pairName(worstPairs[1]) }} is not much better.
         </p>
         <p>
-          In the first quarter, the best square is {{ pairName(grids[0].best[0]) }}, at
-          {{ grids[0].best[0].share.toFixed(1) }} percent.
+          The best square for the first quarter is {{ pairName(grids[0].best[0]) }}. It has hit about
+          {{ grids[0].best[0].share.toFixed(1) }} percent of the time.
         </p>
       </app-reading-section>
 
@@ -68,19 +67,21 @@ interface ScoreGrid {
           </tbody>
         </table>
         <p>
-          0 and 0 leads early because more than a third of teams have not scored by the end of the first quarter.
-          Since 2015, 38 of the 100 squares have never hit there. By the final score, every square has.
+          Early on, 0 and 0 is the one to have. More than a third of teams are still waiting for their first points
+          after one quarter. Meanwhile, 38 of the 100 squares have not hit in the first quarter once since 2015.
         </p>
+        <p>If one of those is yours, hang in there. By the final score, every square has had its day.</p>
       </app-reading-section>
 
       <app-reading-section heading="Why 0, 7, 3, and 4 lead" headingId="why-heading">
         <p>
-          Football points come in chunks. A touchdown and extra point make 7, two make 14, and three make 21.
-          A field goal adds 3, and scores like 10, 20 and 30 end in 0. A team’s final score ends in 0 about
-          {{ digitShare(0) }} of the time and in 7 about {{ digitShare(7) }}. Digits 2 and 5 take less common mixes
-          of scores, so they sit near {{ digitShare(2) }} and {{ digitShare(5) }}.
+          Football scores in chunks. A touchdown and an extra point make 7. Do it again and you have 14, so there is
+          your 4. A field goal adds 3, and scores like 10, 20 and 30 take care of the 0.
         </p>
-        <p>A rare square still comes up. The draw is random on purpose.</p>
+        <p>
+          A 2 or a 5 needs a stranger game: a missed kick, a safety, or a whole lot of field goals. Hence the groaning.
+          It still happens, though, and the draw is random on purpose.
+        </p>
       </app-reading-section>
 
       <app-reading-section heading="Every digit pair" headingId="table-heading">
@@ -135,9 +136,13 @@ interface ScoreGrid {
 
       <app-reading-section heading="Did the longer extra point change the numbers?" headingId="extra-point-heading">
         <p>
-          A little. Before the 2015 season, the NFL moved the extra point back to a 33-yard kick. Kickers went from
-          making 99 percent to 94 percent. The same three squares still lead final scores, but the less common digits
-          come up more.
+          A little. Before the 2015 season, the NFL moved the extra point back to a 33-yard kick. What used to be nearly
+          automatic now goes wrong every so often.
+        </p>
+        <p>
+          The leaders are still the leaders. 7 and 0, 3 and 0, and 7 and 4 were the three best squares for the final
+          score before the move, and they still are. But 7 and 4 has slipped, and odd endings like 2 and 5 turn up more
+          than they used to. Good news for whoever was groaning across the room.
         </p>
         <table class="w-full border-collapse text-left text-[0.9375rem]">
           <caption class="sr-only">Final scores before and after the extra point moved back, in percent.</caption>
@@ -158,10 +163,8 @@ interface ScoreGrid {
             }
           </tbody>
         </table>
-        <p>0 and 0 led the first quarter before the change too, but it has dropped from 19.2 to 15.6 percent.</p>
         <p>
-          The kick is not the only reason. Teams also make more field goals and try for two more often, so the whole
-          shift is not down to one rule.
+          You can’t pin it all on the kickers. Teams also make more field goals now, and they go for two more often.
         </p>
         <p class="text-sm text-qs-muted">
           Our count of 4,245 games from 1999 to 2014 and 3,252 from 2015 through December 21, 2026.
@@ -175,7 +178,7 @@ interface ScoreGrid {
         <ul class="list-disc space-y-2 pl-5">
           <li>Numbers are drawn after the names are on the board, so nobody gets to pick 7 and 0.</li>
           <li>History is not a promise. One safety or missed extra point can put a 2 or a 5 in play.</li>
-          <li>Even the best final score square is under 4 percent, so the winner is often one nobody talked up.</li>
+          <li>Even the best final score square misses most of the time, so the winner is often one nobody talked up.</li>
           <li>It is a party, not a math test. Bring the board for the company.</li>
         </ul>
       </app-reading-section>
@@ -228,15 +231,6 @@ export class BestNumbersComponent {
   public readonly shown = signal<ScorePoint>('final');
   public readonly updated: string | undefined = pageModified('/best-squares-numbers');
   public readonly worstPairs: DigitPair[] = bottomDigitPairs(SQUARES_PROBABILITIES, 2);
-
-  /** How often one team's final score ends in this digit, whichever side of the grid the team is on. */
-  public digitShare(digit: number): string {
-    const total = Object.entries(SQUARES_PROBABILITIES).reduce((sum, [key, share]) => {
-      const matches = key.split(',').filter(side => Number(side) === digit).length;
-      return sum + share * matches;
-    }, 0);
-    return `${(total / 2).toFixed(1)} percent`;
-  }
 
   public pairName(pair: DigitPair): string {
     return `${pair.away} and ${pair.home}`;
