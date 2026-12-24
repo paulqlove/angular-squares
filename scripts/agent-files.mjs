@@ -29,7 +29,7 @@ const FACTS = [
 /** Pages that are not in the marketing page data, in the order they are listed. */
 const TOOL_PAGES = [
   { path: '/create', label: 'Create a free board', text: 'Set up a 100, 50 or 25 square board. The host signs in when the board is saved.' },
-  { path: '/best-squares-numbers', label: 'Best squares numbers', text: 'How often each last-digit pair has shown up in historical scoring.' },
+  { path: '/best-squares-numbers', label: 'Best squares numbers', text: 'How often each last-digit pair has shown up at the end of every quarter and at the final score.' },
   { path: '/printable-football-squares', label: 'Printable football squares', text: 'A free blank 10 by 10 grid, a print view and a PDF.' },
   { path: '/super-bowl-party-games', label: 'Super Bowl party games and ideas', text: 'Squares, a printable prop sheet, commercial bingo cards, games for kids and party ideas for people who do not watch football.' },
   { path: '/teams', label: 'Football squares by NFL team', text: 'A board page for each of the 32 NFL teams.' }
@@ -40,17 +40,10 @@ const POLICY_IDS = new Set(['terms', 'privacy', 'contact']);
 
 export async function writeAgentFiles({ root, origin, posts }) {
   const data = await loadPageData(root);
-  const probabilities = data.SQUARES_PROBABILITIES;
   const pages = Object.values(data.MARKETING_PAGES);
   const teams = data.NFL_TEAMS;
+  const topPairs = table => data.topDigitPairs(table, 5).map(p => `${p.away} and ${p.home} (${p.share}%)`).join(', ');
   const url = p => (p === '/' ? `${origin}/` : `${origin}${p}`);
-  const topPairs = Object.entries(probabilities)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5)
-    .map(([key, pct]) => {
-      const [away, home] = key.split(',');
-      return `${away} and ${home} (${pct}%)`;
-    });
 
   const summary = 'QuarterScore is a free website for running football squares (also called Super Bowl squares) online. A host makes a 100, 50 or 25 square board and shares one link, friends claim squares by typing a name, and live scores pick the winner of each quarter. QuarterScore never collects, holds, or pays out money.';
   const guides = pages.filter(p => !POLICY_IDS.has(p.id));
@@ -66,7 +59,7 @@ export async function writeAgentFiles({ root, origin, posts }) {
     'Key facts:',
     '',
     ...FACTS.map(f => `- ${f}`),
-    `- In that history the most common last-digit pairs (away, home) are ${topPairs.join(', ')}. History is not a promise about any one game.`,
+    `- The most common last-digit pairs at the final score are ${topPairs(data.SQUARES_PROBABILITIES)}. At the end of the first quarter they are ${topPairs(data.FIRST_QUARTER_HIT_RATES)}. History is not a promise about any one game.`,
     '',
     '## Guides',
     '',
@@ -132,9 +125,12 @@ export async function writeAgentFiles({ root, origin, posts }) {
     '',
     `Source: ${url('/best-squares-numbers')}`,
     '',
-    'How often each pair of last digits (away team, home team) has shown up in historical scoring, in percent. One grid covers the whole game, because the source does not split it by quarter. History is not a promise about any one game.',
+    'How often each pair of last digits has shown up in NFL scores, in percent of games. History is not a promise about any one game.',
     '',
-    `The five most common pairs: ${topPairs.join(', ')}.`,
+    `The five most common squares at the final score, 2015 to 2022: ${topPairs(data.SQUARES_PROBABILITIES)}.`,
+    `At the end of the first quarter, 2015 season through December 21, 2026: ${topPairs(data.FIRST_QUARTER_HIT_RATES)}.`,
+    `At halftime: ${topPairs(data.HALFTIME_HIT_RATES)}.`,
+    `At the end of the third quarter: ${topPairs(data.THIRD_QUARTER_HIT_RATES)}.`,
     ''
   );
 
@@ -167,7 +163,7 @@ async function loadPageData(root) {
   const outfile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'qs-agent-')), 'pages.mjs');
   await build({
     stdin: {
-      contents: `export { MARKETING_PAGES } from './marketing-pages';\nexport { NFL_TEAMS } from './teams-data';\nexport { SQUARES_PROBABILITIES } from '../super-bowl-squares/utils/probability.utils';\n`,
+      contents: `export { MARKETING_PAGES } from './marketing-pages';\nexport { NFL_TEAMS } from './teams-data';\nexport { SQUARES_PROBABILITIES } from '../super-bowl-squares/utils/probability.utils';\nexport { FIRST_QUARTER_HIT_RATES, HALFTIME_HIT_RATES, THIRD_QUARTER_HIT_RATES } from './quarter-hit-rates';\nexport { topDigitPairs } from './digit-pair-ranks';\n`,
       resolveDir: content,
       loader: 'ts'
     },

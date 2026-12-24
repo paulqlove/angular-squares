@@ -578,6 +578,9 @@ Most questions are answered in the FAQ and the how-to-play guide, linked below. 
 
 Source: https://quarterscore.com/best-squares-numbers
 
-How often each pair of last digits (away team, home team) has shown up in historical scoring, in percent. One grid covers the whole game, because the source does not split it by quarter. History is not a promise about any one game.
+How often each pair of last digits has shown up in NFL scores, in percent of games. History is not a promise about any one game.
 
-The five most common pairs: 7 and 0 (3.5%), 0 and 7 (3.4%), 4 and 7 (2.9%), 7 and 4 (2.9%), 0 and 3 (2.8%).
+The five most common squares at the final score, 2015 to 2022: 7 and 0 (3.5%), 4 and 7 (2.9%), 0 and 3 (2.8%), 0 and 4 (2.4%), 3 and 7 (2.4%).
+At the end of the first quarter, 2015 season through December 21, 2026: 0 and 0 (15.6%), 7 and 0 (11.9%), 3 and 0 (8.3%), 7 and 7 (7.5%), 7 and 3 (5.4%).
+At halftime: 0 and 0 (6.3%), 7 and 0 (5.7%), 3 and 0 (4.9%), 7 and 7 (4.3%), 7 and 3 (4.2%).
+At the end of the third quarter: 0 and 0 (4.4%), 7 and 0 (4.2%), 3 and 0 (3.7%), 7 and 7 (3.5%), 7 and 3 (3%).
