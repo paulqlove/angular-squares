@@ -21,7 +21,7 @@ Key facts:
 - TV mode puts the board, live score, quarter winners and a QR code to join on a big screen. It can rotate through several boards every 10 to 60 seconds, and Copy TV link opens it on any screen with no sign-in.
 - A printable blank 10 by 10 grid and a PDF are free to download.
 - The Best numbers page and the Hit rate tab show how often each last-digit pair has come up in historical scoring.
-- In that history the most common last-digit pairs (away, home) are 7 and 0 (3.5%), 0 and 7 (3.4%), 4 and 7 (2.9%), 7 and 4 (2.9%), 0 and 3 (2.8%). History is not a promise about any one game.
+- The most common last-digit pairs at the final score are 7 and 0 (3.5%), 4 and 7 (2.9%), 0 and 3 (2.8%), 0 and 4 (2.4%), 3 and 7 (2.4%). At the end of the first quarter they are 0 and 0 (15.6%), 7 and 0 (11.9%), 3 and 0 (8.3%), 7 and 7 (7.5%), 7 and 3 (5.4%). History is not a promise about any one game.
 
 ## Guides
 
@@ -39,7 +39,7 @@ Key facts:
 ## Tools
 
 - [Create a free board](https://quarterscore.com/create): Set up a 100, 50 or 25 square board. The host signs in when the board is saved.
-- [Best squares numbers](https://quarterscore.com/best-squares-numbers): How often each last-digit pair has shown up in historical scoring.
+- [Best squares numbers](https://quarterscore.com/best-squares-numbers): How often each last-digit pair has shown up at the end of every quarter and at the final score.
 - [Printable football squares](https://quarterscore.com/printable-football-squares): A free blank 10 by 10 grid, a print view and a PDF.
 - [Super Bowl party games and ideas](https://quarterscore.com/super-bowl-party-games): Squares, a printable prop sheet, commercial bingo cards, games for kids and party ideas for people who do not watch football.
 - [Football squares by NFL team](https://quarterscore.com/teams): A board page for each of the 32 NFL teams.

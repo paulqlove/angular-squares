@@ -1,17 +1,27 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { NgIconComponent, provideIcons } from '@ng-icons/core';
-import { heroArrowDown, heroArrowRight } from '@ng-icons/heroicons/outline';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { BreadcrumbItem, SeoService } from '../../core/services/seo.service';
 import { pageModified } from '../../core/utils/page-dates';
 import { SQUARES_PROBABILITIES } from '../super-bowl-squares/utils/probability.utils';
-import { bottomDigitPairs, DigitPair, topDigitPairs } from './digit-pair-ranks';
+import { DigitPairGridComponent } from './digit-pair-grid.component';
+import { bottomDigitPairs, DigitPair, DigitPairTable, topDigitPairs } from './digit-pair-ranks';
 import { PageCta, RelatedLink } from './marketing-pages';
+import { FIRST_QUARTER_HIT_RATES, HALFTIME_HIT_RATES, THIRD_QUARTER_HIT_RATES } from './quarter-hit-rates';
 import { ReadingEndComponent, ReadingHeaderComponent, ReadingPageComponent, ReadingSectionComponent } from './reading-layout.components';
+
+type ScorePoint = 'q1' | 'half' | 'q3' | 'final';
+
+/** One grid on the page: the score it is taken from, its button label and its hit rates. */
+interface ScoreGrid {
+  best: DigitPair[];
+  id: ScorePoint;
+  label: string;
+  name: string;
+  table: DigitPairTable;
+}
 
 @Component({
     selector: 'app-best-numbers',
-    imports: [NgIconComponent, ReadingPageComponent, ReadingHeaderComponent, ReadingSectionComponent, ReadingEndComponent],
-    providers: [provideIcons({ heroArrowDown, heroArrowRight })],
+    imports: [DigitPairGridComponent, ReadingPageComponent, ReadingHeaderComponent, ReadingSectionComponent, ReadingEndComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-reading-page [breadcrumbs]="breadcrumbs">
@@ -19,96 +29,156 @@ import { ReadingEndComponent, ReadingHeaderComponent, ReadingPageComponent, Read
         eyebrow="Football squares hit rates"
         title="Best Super Bowl squares numbers"
         [updated]="updated"
-        lede="You drew 7 and 0, and someone across the room groans at their 2 and 5. Some last digits do end pro football scores more often than others. This is the table behind the Hit rate tab on every board. It describes the past, not your game."
+        lede="You drew 7 and 0, and someone across the room groans at their 2 and 5. Some squares really do hit more than others, and the best one changes as the game goes on."
       ></app-reading-header>
 
       <app-reading-section heading="The short answer" headingId="answer-heading">
         <p>
-          The best pair is {{ pairName(bestPairs[0]) }}, at about {{ bestPairs[0].share.toFixed(1) }} percent of past
-          final scores either way round. Next come {{ pairName(bestPairs[1]) }} at {{ bestPairs[1].share.toFixed(1) }}
-          and {{ pairName(bestPairs[2]) }} at about {{ bestPairs[2].share.toFixed(1) }}. The worst is
-          {{ pairName(worstPairs[0]) }}, which rounds to {{ worstPairs[0].share.toFixed(1) }} percent, then
-          {{ pairName(worstPairs[1]) }} at {{ worstPairs[1].share.toFixed(1) }}. An average square is 1 percent.
+          The best square for the final score is {{ pairName(bestPairs[0]) }}. It has hit in about
+          {{ bestPairs[0].share.toFixed(1) }} percent of NFL games, when an average square hits in 1 percent. Next best is
+          {{ pairName(bestPairs[1]) }}, then {{ pairName(bestPairs[2]) }}. The one nobody wants is
+          {{ pairName(worstPairs[0]) }}, and {{ pairName(worstPairs[1]) }} is not much better.
         </p>
+        <p>
+          The best square for the first quarter is {{ pairName(grids[0].best[0]) }}. It has hit about
+          {{ grids[0].best[0].share.toFixed(1) }} percent of the time.
+        </p>
+      </app-reading-section>
+
+      <app-reading-section heading="Best squares by quarter" headingId="quarter-heading">
+        <table class="w-full border-collapse text-left text-[0.9375rem]">
+          <caption class="sr-only">The two best squares at the end of each quarter, in percent of games.</caption>
+          <thead>
+            <tr class="border-b border-qs-line-strong">
+              <th scope="col" class="qs-label py-2 pr-3 text-qs-muted">Score at</th>
+              <th scope="col" class="qs-label py-2 pr-3 text-qs-muted">Best</th>
+              <th scope="col" class="qs-label py-2 text-qs-muted">Next</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (grid of grids; track grid.id) {
+              <tr class="border-b border-qs-line">
+                <th scope="row" class="py-3 pr-3 font-semibold text-qs-ink">{{ grid.name }}</th>
+                @for (pair of grid.best; track $index) {
+                  <td class="py-3 pr-3">{{ pairName(pair) }} <span class="whitespace-nowrap font-mono text-sm text-qs-muted">{{ pair.share.toFixed(1) }}%</span></td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p>
+          Early on, 0 and 0 is the one to have. More than a third of teams are still waiting for their first points
+          after one quarter. Meanwhile, 38 of the 100 squares have not hit in the first quarter once since 2015.
+        </p>
+        <p>If one of those is yours, hang in there. By the final score, every square has had its day.</p>
       </app-reading-section>
 
       <app-reading-section heading="Why 0, 7, 3, and 4 lead" headingId="why-heading">
         <p>
-          Football points come in chunks. A touchdown and extra point make 7, two make 14, and three make 21.
-          A field goal adds 3, and scores like 10, 20 and 30 end in 0. The away team’s last digit is 0 about
-          {{ awayShare(0) }} of the time and 7 about {{ awayShare(7) }}. Digits 2 and 5 take less common mixes
-          of scores, so they sit near {{ awayShare(2) }} and {{ awayShare(5) }}.
+          Football scores in chunks. A touchdown and an extra point make 7. Do it again and you have 14, so there is
+          your 4. A field goal adds 3, and scores like 10, 20 and 30 take care of the 0.
         </p>
-        <p>A rare square still comes up. The draw is random on purpose.</p>
+        <p>
+          A 2 or a 5 needs a stranger game: a missed kick, a safety, or a whole lot of field goals. Hence the groaning.
+          It still happens, though, and the draw is random on purpose.
+        </p>
       </app-reading-section>
 
       <app-reading-section heading="Every digit pair" headingId="table-heading">
         <p>
-          Rows are the away team’s last digit, columns the home team’s. Each cell is that pair’s
-          share of historical final scores, rounded.
+          Pick a score to see its grid. It reads like a board, with one team’s last digit down the side and the
+          other’s across the top. Each square is its share of past games, in percent.
         </p>
-        <p class="text-sm text-qs-muted md:hidden">Scroll sideways to read every digit.</p>
         <div wide class="space-y-4">
-              <div class="overflow-x-auto" tabindex="0" aria-label="Historical digit table. Scroll sideways if needed.">
-                <table class="w-full border-collapse text-center font-mono text-sm">
-                  <caption class="sr-only">
-                    Historical frequency of each away last digit and home last digit pair, in percent.
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col" class="sticky left-0 z-20 whitespace-nowrap bg-qs-panel-2 p-2 text-left qs-label text-qs-muted">
-                        <span class="flex items-center justify-end gap-1">Home<ng-icon name="heroArrowRight" class="shrink-0 text-sm" aria-hidden="true"></ng-icon></span>
-                        <span class="mt-1 flex items-center gap-1"><ng-icon name="heroArrowDown" class="shrink-0 text-sm" aria-hidden="true"></ng-icon>Away</span>
-                      </th>
-                      @for (digit of digits; track digit) {
-                        <th scope="col" class="bg-qs-tile p-2 text-xs font-medium text-qs-tile-ink">{{ digit }}</th>
-                      }
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (away of digits; track away) {
-                      <tr>
-                        <th scope="row" class="sticky left-0 z-10 bg-qs-tile p-2 text-xs font-medium text-qs-tile-ink">{{ away }}</th>
-                        @for (home of digits; track home) {
-                          <td [class]="cellClass(share(away, home))" class="border border-qs-line p-2 font-medium">
-                            {{ share(away, home).toFixed(1) }}
-                          </td>
-                        }
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-              <ul class="mt-4 flex flex-wrap gap-3 text-sm text-qs-ink" aria-label="Color key">
-                <li class="qs-heat-5 rounded-chip px-2 py-1 font-mono">3.0 or more</li>
-                <li class="qs-heat-4 rounded-chip px-2 py-1 font-mono">2.0 to 2.9</li>
-                <li class="qs-heat-3 rounded-chip px-2 py-1 font-mono">1.5 to 1.9</li>
-                <li class="qs-heat-2 rounded-chip px-2 py-1 font-mono">1.0 to 1.4</li>
-                <li class="qs-heat-1 rounded-chip px-2 py-1 font-mono">0.5 to 0.9</li>
-                <li class="qs-heat-0 rounded-chip border border-qs-line px-2 py-1 font-mono">Under 0.5</li>
-              </ul>
-          <p class="text-xs text-qs-muted">
-            Source:
-            <a
-              href="https://www.eldo.co/super-bowl-squares-odds-probabilities-best-worst-numbers.html"
-              class="text-qs-accent underline underline-offset-2"
-              rel="noopener noreferrer"
-              target="_blank"
-            >ELDORADO, Super Bowl squares frequencies</a>.
-            This grid is the table already in the app.
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Score to show">
+            @for (grid of grids; track grid.id) {
+              <button type="button" class="qs-tab" [attr.aria-pressed]="shown() === grid.id" (click)="shown.set(grid.id)">{{ grid.label }}</button>
+            }
+          </div>
+          <p class="text-sm text-qs-muted md:hidden">Scroll sideways to read every digit.</p>
+          @for (grid of grids; track grid.id) {
+            <div [hidden]="shown() !== grid.id">
+              <app-digit-pair-grid [table]="grid.table" [caption]="grid.name + ': how often each pair of last digits has hit, in percent.'"></app-digit-pair-grid>
+            </div>
+          }
+          <ul class="mt-4 flex flex-wrap gap-3 text-sm text-qs-ink" aria-label="Color key">
+            <li class="qs-heat-5 rounded-chip px-2 py-1 font-mono">3.0 or more</li>
+            <li class="qs-heat-4 rounded-chip px-2 py-1 font-mono">2.0 to 2.9</li>
+            <li class="qs-heat-3 rounded-chip px-2 py-1 font-mono">1.5 to 1.9</li>
+            <li class="qs-heat-2 rounded-chip px-2 py-1 font-mono">1.0 to 1.4</li>
+            <li class="qs-heat-1 rounded-chip px-2 py-1 font-mono">0.5 to 0.9</li>
+            <li class="qs-heat-0 rounded-chip border border-qs-line px-2 py-1 font-mono">Under 0.5</li>
+          </ul>
+          <p class="max-w-[40rem] text-xs text-qs-muted">
+            @if (shown() === 'final') {
+              All NFL games from 2015 to 2022, regular season and playoffs. Source:
+              <a
+                href="https://www.eldo.co/super-bowl-squares-odds-probabilities-best-worst-numbers.html"
+                class="text-qs-accent underline underline-offset-2"
+                rel="noopener noreferrer"
+                target="_blank"
+              >ELDORADO, Super Bowl squares frequencies</a>.
+              It leans slightly toward the team favored in the 2023 Super Bowl, so 7 and 0 differs a little from 0 and 7.
+              The Hit rate tab on your board uses this grid.
+            } @else {
+              Our count of 3,252 NFL games, regular season and playoffs, from the 2015 season through December 21, 2026.
+              Each pair is split evenly, so 7 and 0 matches 0 and 7. Play-by-play data:
+              <a
+                href="https://github.com/nflverse/nflverse-data"
+                class="text-qs-accent underline underline-offset-2"
+                rel="noopener noreferrer"
+                target="_blank"
+              >nflverse</a>.
+            }
           </p>
         </div>
       </app-reading-section>
 
+      <app-reading-section heading="Did the longer extra point change the numbers?" headingId="extra-point-heading">
+        <p>
+          A little. Before the 2015 season, the NFL moved the extra point back to a 33-yard kick. What used to be nearly
+          automatic now goes wrong every so often.
+        </p>
+        <p>
+          The leaders are still the leaders. 7 and 0, 3 and 0, and 7 and 4 were the three best squares for the final
+          score before the move, and they still are. But 7 and 4 has slipped, and odd endings like 2 and 5 turn up more
+          than they used to. Good news for whoever was groaning across the room.
+        </p>
+        <table class="w-full border-collapse text-left text-[0.9375rem]">
+          <caption class="sr-only">Final scores before and after the extra point moved back, in percent.</caption>
+          <thead>
+            <tr class="border-b border-qs-line-strong">
+              <th scope="col" class="qs-label py-2 pr-3 text-qs-muted">Final scores</th>
+              <th scope="col" class="qs-label py-2 pr-3 text-right text-qs-muted">1999 to 2014</th>
+              <th scope="col" class="qs-label py-2 text-right text-qs-muted">2015 to 2026</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of extraPointRows; track row.label) {
+              <tr class="border-b border-qs-line">
+                <th scope="row" class="py-3 pr-3 font-semibold text-qs-ink">{{ row.label }}</th>
+                <td class="py-3 pr-3 text-right font-mono text-sm">{{ row.before.toFixed(1) }}%</td>
+                <td class="py-3 text-right font-mono text-sm">{{ row.since.toFixed(1) }}%</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p>
+          You can’t pin it all on the kickers. Teams also make more field goals now, and they go for two more often.
+        </p>
+        <p class="text-sm text-qs-muted">
+          Our count of 4,245 games from 1999 to 2014 and 3,252 from 2015 through December 21, 2026.
+        </p>
+      </app-reading-section>
+
       <app-reading-section heading="Use it for fun" headingId="luck-heading">
         <p>
-          This is one grid for the whole game, because the source does not split it by quarter. Pull it up when
-          someone gloats about their 7, or when the person holding a 5 needs some hope.
+          Pull it up when someone gloats about their 7, or when the person holding a 5 needs some hope.
         </p>
         <ul class="list-disc space-y-2 pl-5">
           <li>Numbers are drawn after the names are on the board, so nobody gets to pick 7 and 0.</li>
           <li>History is not a promise. One safety or missed extra point can put a 2 or a 5 in play.</li>
-          <li>Even the best pair is under 4 percent, so the winning square is often one nobody talked up.</li>
+          <li>Even the best final score square misses most of the time, so the winner is often one nobody talked up.</li>
           <li>It is a party, not a math test. Bring the board for the company.</li>
         </ul>
       </app-reading-section>
@@ -119,17 +189,9 @@ import { ReadingEndComponent, ReadingHeaderComponent, ReadingPageComponent, Read
 })
 export class BestNumbersComponent {
   constructor() {
-    const away = Array(10).fill(0);
-    for (const digit of this.digits) {
-      for (const other of this.digits) {
-        away[digit] += this.share(digit, other);
-      }
-    }
-    this.awayTotals = away;
-
     this.seo.apply({
-      title: 'Best Super Bowl Squares Numbers — QuarterScore',
-      description: `The best Super Bowl squares numbers are ${this.pairName(this.bestPairs[0])}. The worst pair is ${this.pairName(this.worstPairs[0])}. See how often every last-digit pair has ended a past pro football game.`,
+      title: 'Best Super Bowl Squares Numbers by Quarter — QuarterScore',
+      description: `The best Super Bowl squares numbers are ${this.pairName(this.bestPairs[0])} for the final score and ${this.pairName(this.grids[0].best[0])} in the first quarter. See how often every pair hits, by quarter.`,
       path: '/best-squares-numbers',
       headline: 'Best Super Bowl squares numbers',
       ogType: 'article',
@@ -148,36 +210,35 @@ export class BestNumbersComponent {
     label: 'Create a board',
     note: 'See the same colors on your own board after the numbers are drawn. QuarterScore never collects, holds, or pays out money.'
   };
-  public readonly digits: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  /** Tallied from nflverse play-by-play. A square's share counts one way round. */
+  public readonly extraPointRows = [
+    { label: '7 and 0', before: 3.5, since: 3.6 },
+    { label: '3 and 0', before: 3.5, since: 3.0 },
+    { label: '7 and 4', before: 3.6, since: 2.9 },
+    { label: 'Scores ending in 2, 5, 6, 8 or 9', before: 26.8, since: 32.7 }
+  ];
+  public readonly grids: ScoreGrid[] = [
+    scoreGrid('q1', 'Q1', '1st quarter', FIRST_QUARTER_HIT_RATES),
+    scoreGrid('half', 'Half', 'Halftime', HALFTIME_HIT_RATES),
+    scoreGrid('q3', 'Q3', '3rd quarter', THIRD_QUARTER_HIT_RATES),
+    scoreGrid('final', 'Final', 'Final', SQUARES_PROBABILITIES)
+  ];
   public readonly related: RelatedLink[] = [
     { path: '/how-to-play', label: 'How to play', text: 'How the draw and the quarter winner work.' },
     { path: '/super-bowl-squares', label: 'Super Bowl squares', text: 'The February 14, 2027 board.' },
     { path: '/', fragment: 'probability-heatmap', label: 'Hit rates on the homepage', text: 'Where the in-game tab is introduced.' }
   ];
+  public readonly shown = signal<ScorePoint>('final');
   public readonly updated: string | undefined = pageModified('/best-squares-numbers');
   public readonly worstPairs: DigitPair[] = bottomDigitPairs(SQUARES_PROBABILITIES, 2);
-
-  public awayShare(digit: number): string {
-    return `${this.awayTotals[digit].toFixed(1)} percent`;
-  }
-
-  public cellClass(share: number): string {
-    if (share >= 3) return 'qs-heat-5';
-    if (share >= 2) return 'qs-heat-4';
-    if (share >= 1.5) return 'qs-heat-3';
-    if (share >= 1) return 'qs-heat-2';
-    if (share >= 0.5) return 'qs-heat-1';
-    return 'qs-heat-0';
-  }
 
   public pairName(pair: DigitPair): string {
     return `${pair.away} and ${pair.home}`;
   }
 
-  public share(away: number, home: number): number {
-    return SQUARES_PROBABILITIES[`${away},${home}`] ?? 0;
-  }
-
-  private readonly awayTotals: number[];
   private readonly seo: SeoService = inject(SeoService);
+}
+
+function scoreGrid(id: ScorePoint, label: string, name: string, table: DigitPairTable): ScoreGrid {
+  return { best: topDigitPairs(table, 2), id, label, name, table };
 }
