@@ -60,7 +60,7 @@ import { upcomingGames } from '../../core/utils/upcoming-games';
                       <li class="flex items-center gap-3 border-b border-qs-line px-5 py-3">
                         <div class="min-w-0 flex-1">
                           <p translate="no" class="font-mono text-sm font-semibold tracking-wide text-qs-ink">{{ abbr(game.awayTeam) }} &#64; {{ abbr(game.homeTeam) }}</p>
-                          <p class="mt-0.5 text-sm text-qs-muted">{{ formatDate(game.date) }}</p>
+                          <p class="mt-0.5 text-sm text-qs-muted">{{ formatDate(game) }}</p>
                         </div>
                         <button type="button" (click)="printSheet(game)" class="qs-btn qs-btn-ghost w-11 shrink-0 px-0 text-qs-muted hover:text-qs-ink"
                                 [attr.aria-label]="'Print the ' + abbr(game.awayTeam) + ' at ' + abbr(game.homeTeam) + ' board'">
@@ -248,7 +248,7 @@ export class TeamPageComponent implements OnInit {
       return { label: t.name, bg: t.primaryColor, fg: this.getContrastColor(t.primaryColor), abbr: t.abbreviation, tint };
     };
     if (!game) return { home: band(this.team?.abbreviation), away: band(undefined), date: '' };
-    return { home: band(game.homeTeam), away: band(game.awayTeam), date: this.formatDate(game.date) };
+    return { home: band(game.homeTeam), away: band(game.awayTeam), date: this.formatDate(game) };
   });
   public isAuthenticated = this.authService.isAuthenticated;
   private pendingCreateRedirect = false;
@@ -328,9 +328,9 @@ export class TeamPageComponent implements OnInit {
     return findTeam(name)?.abbreviation ?? name;
   }
 
-  /** "Sun, Nov 15 · 1:00 PM ET" */
-  public formatDate(dateStr: string): string {
-    return formatKickoff(dateStr).replace(/, (\d{1,2}:\d{2})/, ' · $1');
+  /** "Sun, Nov 15 · 1:00 PM ET", or "Sun, Jan 10 · Time TBD" */
+  public formatDate(game: EspnGame): string {
+    return formatKickoff(game).replace(/, (\d{1,2}:\d{2}|Time TBD)/, ' · $1');
   }
 
   public printSheet(game?: EspnGame): void {
@@ -390,6 +390,7 @@ function toEspnGame(game: ScheduledGame): EspnGame {
     status: 'pre',
     completed: false,
     quarters: Array(4).fill({ home: 0, away: 0 }),
-    date: game.date
+    date: game.date,
+    timeTbd: game.timeTbd
   };
 }

@@ -7,6 +7,7 @@ import sanitizeHtml from 'sanitize-html';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { writeAgentFiles } from './agent-files.mjs';
 import { lastmodFor } from './page-dates.mjs';
+import { toGame } from './schedule-game.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const origin = 'https://quarterscore.com';
@@ -278,25 +279,6 @@ async function espnJson(url) {
     throw new Error(`${response.status} ${url}`);
   }
   return response.json();
-}
-
-function toGame(event) {
-  const competition = event.competitions?.[0];
-  const side = homeAway => competition?.competitors?.find(c => c.homeAway === homeAway)?.team;
-  const home = side('home');
-  const away = side('away');
-  if (!event.id || !event.date || !home || !away) {
-    return null;
-  }
-  return {
-    id: event.id,
-    date: event.date,
-    homeTeam: home.abbreviation,
-    awayTeam: away.abbreviation,
-    homeTeamFull: home.displayName,
-    awayTeamFull: away.displayName,
-    network: (competition.broadcasts ?? []).flatMap(b => b.names ?? [])[0] ?? ''
-  };
 }
 
 function upcoming(events) {

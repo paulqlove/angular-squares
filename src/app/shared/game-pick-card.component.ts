@@ -61,11 +61,11 @@ export class GamePickCardComponent {
   }
 
   time(): string {
-    return formatGameTime(this.game.date);
+    return formatGameTime(this.game);
   }
 
   day(): string {
-    return formatGameDay(this.game.date);
+    return formatGameDay(this.game);
   }
 
   teams(): TeamRow[] {

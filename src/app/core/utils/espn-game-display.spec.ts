@@ -1,12 +1,30 @@
-import { formatGameDay } from './espn-game-display';
+import { formatGameDay, formatGameTime } from './espn-game-display';
 import { teamLook } from '../services/espn.service';
 
 describe('formatGameDay', () => {
   const now = new Date(2026, 10, 11, 9, 0);
   it('says Today and Tomorrow, then the weekday and date', () => {
-    expect(formatGameDay(new Date(2026, 10, 11, 20, 15).toISOString(), now)).toBe('Today');
-    expect(formatGameDay(new Date(2026, 10, 12, 1, 0).toISOString(), now)).toBe('Tomorrow');
-    expect(formatGameDay(new Date(2026, 10, 15, 13, 0).toISOString(), now)).toMatch(/15/);
+    expect(formatGameDay({ date: new Date(2026, 10, 11, 20, 15).toISOString() }, now)).toBe('Today');
+    expect(formatGameDay({ date: new Date(2026, 10, 12, 1, 0).toISOString() }, now)).toBe('Tomorrow');
+    expect(formatGameDay({ date: new Date(2026, 10, 15, 13, 0).toISOString() }, now)).toMatch(/15/);
+  });
+
+  it('keeps the listed day for a game with no kickoff time, whatever the time zone', () => {
+    // Midnight ET on Jan 10 is still Jan 9 in Central time.
+    const tbd = { date: '2027-01-10T05:00Z', timeTbd: true };
+    expect(formatGameDay(tbd, new Date(2027, 0, 5))).toMatch(/10/);
+    expect(formatGameDay(tbd, new Date(2027, 0, 9, 12))).toBe('Tomorrow');
+    expect(formatGameDay(tbd, new Date(2027, 0, 10, 12))).toBe('Today');
+  });
+});
+
+describe('formatGameTime', () => {
+  it('shows a set kickoff in local time', () => {
+    expect(formatGameTime({ date: new Date(2027, 0, 3, 19, 30).toISOString() })).toMatch(/7:30/);
+  });
+
+  it('says Time TBD when the kickoff is not set', () => {
+    expect(formatGameTime({ date: '2027-01-10T05:00Z', timeTbd: true })).toBe('Time TBD');
   });
 });
 
