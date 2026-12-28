@@ -19,7 +19,7 @@
   [canNewGroup]="groups.canNewGroup()"
   [canAutoManage]="state.canAutoManage()"
   [canLimitSquares]="state.isGameOwner() && planService.features().squareLimit"
-  [autoRunText]="autoRunLabel(state.linkedEspnGame()?.date)"
+  [autoRunText]="autoRunLabel(state.linkedEspnGame())"
   [values]="{ awayTeam: state.awayTeam, homeTeam: state.homeTeam, pricePerSquare: state.currentPrice, hostNote: state.hostNote, quarterSplit: state.quarterSplit, emptyQuarterRule: state.emptyQuarterRule, newBoardSize: null, showInOpenBoards: state.showInOpenBoards, autoManage: !!state.autoManage, maxSquaresPerPlayer: state.maxSquaresPerPlayer ?? null, group: groups.choice() }"
   [linkedGameName]="state.espnEventId ? state.awayTeam + ' @ ' + state.homeTeam : ''"
   [showSplit]="true"

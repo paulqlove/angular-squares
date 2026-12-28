@@ -93,11 +93,17 @@ Prices checked against [Cloud Run request-based billing](https://cloud.google.co
 
 ## Auto-manage (Season Pass)
 
-A separate scheduled job, `runAutoManage` (every minute, `functions/src/auto-manage-run.ts`), runs Auto-manage. It never calls a sports feed. A host switches it on per board (create form, game page Edit game, dashboard Edit game; a linked ESPN game is required). The app saves the picked game's kickoff plus 5 minutes as `games/{id}/autoManage = { enabled, resize, runAt }` and as `autoManageQueue/{id} = runAt`, so the job only reads queue rows whose time has come (`orderByValue().endAt(now)`, indexed with `.indexOn: [".value"]`).
+A separate scheduled job, `runAutoManage` (every minute, `functions/src/auto-manage-run.ts`), runs Auto-manage. Before it locks a board it checks the linked game's kickoff with ESPN. A host switches it on per board (create form, game page Edit game, dashboard Edit game; a linked ESPN game is required). The app saves the picked game's kickoff plus 5 minutes as `games/{id}/autoManage = { enabled, resize, runAt }` and as `autoManageQueue/{id} = runAt`, so the job only reads queue rows whose time has come (`orderByValue().endAt(now)`, indexed with `.indexOn: [".value"]`). Until ESPN sets a kickoff time there is no `runAt`, and the queue row only says when to look.
 
 When a row is due the job writes once: `isLocked`, then (when `resize` is on, the numbers are not drawn and the picks fit) a smaller `boardSize` with the squares reshuffled at random, then `homeNumbers`/`awayNumbers`/`isRandomized`, and it removes the queue row. It always ends by writing `games/{id}/autoManageResult` (`done`, `skipped` or `missed` with a note); a board with a result is never touched again. The host cancels by switching it off, which clears the fields and the queue row. An empty board is left open. If the job is down for more than 90 minutes past `runAt`, the run is recorded as `missed` and nothing is locked. A queue row with no matching board, or whose board has Auto-manage off, is just removed.
 
-Trade-off: the time is fixed when the switch is turned on. If ESPN moves kickoff afterwards, the host turns it off and on again (the board's status line shows the saved kickoff time). It runs after kickoff on purpose: boards often fill right at kickoff and the numbers are not drawn yet, so nothing is lost.
+**Following the kickoff (`functions/src/kickoff.ts`).** Just before a board runs, and once an hour for boards due in the next 48 hours, the job reads the linked game's ESPN summary (one request per game) and compares:
+
+- Time not set (`timeValid: false`, which comes with a midnight ET stand-in date): the board never locks. Any saved `runAt` is removed, and once its day has come it is looked at again every hour.
+- Time set or moved: `runAt` and the queue row move to the real kickoff plus 5 minutes.
+- ESPN can't be reached: the saved `runAt` stands, so a normal board still locks on time.
+
+This also corrects boards saved with the stand-in before Dec 28, 2026, with no data change. It runs after kickoff on purpose: boards often fill right at kickoff and the numbers are not drawn yet, so nothing is lost.
 
 Switching it on needs an admin, an active Season Pass or an active gifted pass: `database.rules.json` checks that when `games/{id}/autoManage` is written. Deploy rules (`firebase deploy --only database`) before the app, and the job with `firebase deploy --only functions:runAutoManage`. The job does not re-check the pass, so a pass that expires after the switch was turned on still runs that one board. It adds one Cloud Scheduler job.
 

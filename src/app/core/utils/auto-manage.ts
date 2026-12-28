@@ -1,11 +1,15 @@
+import { Kickoff, TIME_TBD, easternDate, kickoffMs } from './kickoff-time';
+
 /** The server runs a board this long after kickoff, so late joiners can still fill squares. */
 export const AUTO_MANAGE_DELAY_MS = 5 * 60 * 1000;
+/** A game that kicked off longer ago than this is over. */
+const GAME_LENGTH_MS = 4 * 60 * 60 * 1000;
 
 export interface AutoManageSettings {
   enabled: boolean;
   /** Also shrink a half-empty board before drawing the numbers. */
   resize: boolean;
-  /** When the server runs it, in ms: kickoff plus 5 minutes. Saved from the game the host picked. */
+  /** When the server runs it, in ms: kickoff plus 5 minutes. Missing until the game has a kickoff time. */
   runAt?: number;
 }
 
@@ -38,10 +42,28 @@ export function readAutoManageResult(value: unknown): AutoManageResult | undefin
   };
 }
 
-/** "Sun, Nov 8 at 7:25 PM": when a board for a game with this kickoff (ms or ISO date) gets locked and drawn. */
-export function autoRunLabel(kickoff: number | string | null | undefined): string {
-  const ms = typeof kickoff === 'string' ? Date.parse(kickoff) : kickoff;
-  if (typeof ms !== 'number' || !Number.isFinite(ms)) return '';
-  const d = new Date(ms + AUTO_MANAGE_DELAY_MS);
-  return `${d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })} at ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+/**
+ * The times to save when a host turns Auto-lock and draw on: when the board locks, and when the server first looks at it.
+ * Until ESPN sets the kickoff there is no lock time; the server looks from ESPN's stand-in on and fills it in.
+ */
+export function autoManageTimes(game: Kickoff | null | undefined, now: number): { runAt?: number; queueAt: number } {
+  const at = game ? Date.parse(game.date) : NaN;
+  if (!Number.isFinite(at)) throw new Error('No kickoff time for this game');
+  const queueAt = at + AUTO_MANAGE_DELAY_MS;
+  if (game?.timeTbd) return { queueAt };
+  if (at + GAME_LENGTH_MS < now) throw new Error('This game is already over');
+  return { runAt: queueAt, queueAt };
+}
+
+/** "Sun, Nov 8 at 7:25 PM": when a board for this game gets locked and drawn, or "Sun, Jan 10 · Time TBD" until its time is set. */
+export function autoRunLabel(game: Kickoff | null | undefined): string {
+  if (game?.timeTbd) return `${dayLabel(easternDate(game.date))} · ${TIME_TBD}`;
+  const kickoff = kickoffMs(game);
+  if (kickoff === undefined) return '';
+  const d = new Date(kickoff + AUTO_MANAGE_DELAY_MS);
+  return `${dayLabel(d)} at ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+}
+
+function dayLabel(d: Date): string {
+  return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
 }

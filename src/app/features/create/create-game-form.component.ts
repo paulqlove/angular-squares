@@ -1,5 +1,6 @@
 import { MaxSquaresFieldComponent } from '../../components/ui/max-squares-field/max-squares-field.component';
 import { autoRunLabel } from '../../core/utils/auto-manage';
+import { kickoffMs } from '../../core/utils/kickoff-time';
 import { Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, ViewChild, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EmptyQuarterRuleComponent } from '../../components/ui/empty-quarter-rule/empty-quarter-rule.component';
@@ -202,7 +203,7 @@ export class CreateGameFormComponent implements OnChanges, OnInit {
   }
 
   autoRunText(): string {
-    return autoRunLabel(this.selectedEspnGame()?.date);
+    return autoRunLabel(this.selectedEspnGame());
   }
 
   selectedEspnGame(): EspnGame | undefined {
@@ -356,7 +357,7 @@ export class CreateGameFormComponent implements OnChanges, OnInit {
       customHome: this.customHomeTeam,
       customPrice: this.customPrice,
       emptyRule: this.newGameEmptyRule,
-      espnGame: game ? { id: game.id, homeTeam: game.homeTeam, awayTeam: game.awayTeam, kickoffAt: Number.isFinite(Date.parse(game.date)) ? Date.parse(game.date) : undefined } : null,
+      espnGame: game ? { id: game.id, homeTeam: game.homeTeam, awayTeam: game.awayTeam, kickoffAt: kickoffMs(game) } : null,
       hostNote: this.newGameHostNote,
       manager: this.newGamePaymentManager,
       name: this.newGameName,

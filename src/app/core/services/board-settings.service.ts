@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { get, increment, ref, set, update } from 'firebase/database';
-import { AUTO_MANAGE_DELAY_MS, AutoManageSettings } from '../utils/auto-manage';
+import { AutoManageSettings, autoManageTimes } from '../utils/auto-manage';
 import { normalizeSport } from '../utils/game-parse';
+import { Kickoff } from '../utils/kickoff-time';
 import { OpenBoardRow, findOpenBoardRows } from '../utils/open-boards';
 import { OpenListTarget, fileBoardUpdates, isListKey, listedBoardIds, newListKey } from '../utils/open-lists';
 import { AuthService } from './auth.service';
@@ -57,8 +58,8 @@ export class BoardSettingsService {
   }
 
   /**
-   * The host turns auto-manage on or off. On needs the game's kickoff time (the picker already has it);
-   * the server runs the board 5 minutes after it, from autoManageQueue. Off clears everything.
+   * The host turns auto-manage on or off. On uses the picked game's kickoff, or looks the linked game up when the
+   * picker has no set time. The server runs the board 5 minutes after kickoff, from autoManageQueue. Off clears everything.
    */
   public async setAutoManage(gameId: string, settings: AutoManageSettings | null, kickoffAt?: number): Promise<void> {
     if (!this.database.isBrowser) return;
@@ -71,19 +72,11 @@ export class BoardSettingsService {
       });
       return;
     }
-    let kickoff = kickoffAt;
-    if (kickoff === undefined || !Number.isFinite(kickoff)) {
-      const game = await this.records.getGame(gameId);
-      const linked = game?.espnEventId ? await this.espnService.getGame(game.espnEventId, normalizeSport(game.espnSport)) : null;
-      kickoff = linked?.date ? Date.parse(linked.date) : NaN;
-    }
-    const runAt = (kickoff as number) + AUTO_MANAGE_DELAY_MS;
-    if (!Number.isFinite(runAt)) throw new Error('No kickoff time for this game');
-    if ((kickoff as number) + 4 * 3_600_000 < Date.now()) throw new Error('This game is already over');
+    const { runAt, queueAt } = autoManageTimes(await this.kickoffFor(gameId, kickoffAt), Date.now());
     await update(ref(this.database.db), {
-      [`games/${gameId}/autoManage`]: { enabled: true, resize: !!settings.resize, runAt },
+      [`games/${gameId}/autoManage`]: { enabled: true, resize: !!settings.resize, ...(runAt ? { runAt } : {}) },
       [`games/${gameId}/autoManageResult`]: null,
-      [`autoManageQueue/${gameId}`]: runAt
+      [`autoManageQueue/${gameId}`]: queueAt
     });
   }
 
@@ -128,6 +121,13 @@ export class BoardSettingsService {
     if (!this.database.isBrowser) return;
     if (this.authService.blockPreviewWrite()) throw new Error('Preview only');
     await update(ref(this.database.db), { [`games/${gameId}/maxSquaresPerPlayer`]: limit === null ? null : limit });
+  }
+
+  /** The kickoff the picker had, else the linked game's from ESPN (which also says when the time isn't set yet). */
+  private async kickoffFor(gameId: string, kickoffAt: number | undefined): Promise<Kickoff | null> {
+    if (kickoffAt !== undefined) return { date: new Date(kickoffAt).toISOString() };
+    const game = await this.records.getGame(gameId);
+    return game?.espnEventId ? this.espnService.getGame(game.espnEventId, normalizeSport(game.espnSport)) : null;
   }
 
   private readonly authService: AuthService = inject(AuthService);

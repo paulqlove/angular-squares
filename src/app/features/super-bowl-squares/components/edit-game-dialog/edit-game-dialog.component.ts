@@ -324,7 +324,7 @@ export class EditGameDialogComponent implements OnChanges {
   }
 
   autoRun(): string {
-    return this.showGameFields ? autoRunLabel(this.selectedEspnGame()?.date) : this.autoRunText;
+    return this.showGameFields ? autoRunLabel(this.selectedEspnGame()) : this.autoRunText;
   }
 
   /** Opening More options brings it to the top of the dialog, so the new fields are not left below the fold. */

@@ -11,6 +11,7 @@ import { EditGameValues } from '../../super-bowl-squares/components/edit-game-di
 import { GameGroupsService } from '../../../core/services/game-groups.service';
 import { groupChanged, pickerValue } from '../../../core/utils/game-groups';
 import { coHostLabel, hasCoHost } from '../../../core/utils/group-cohost';
+import { kickoffMs } from '../../../core/utils/kickoff-time';
 import { DashboardGroupsService } from './dashboard-groups.service';
 import { DashboardStore } from './dashboard.store';
 
@@ -200,8 +201,8 @@ export class DashboardEditService {
     if (!(!!wantAuto !== !!game.autoManage || (wantAuto && espnChanged))) return game.autoManage;
     try {
       const autoApplied = wantAuto ? { enabled: true, resize: true } : undefined;
-      const picked = this.editEspnGames().find(g => g.id === v.espnGameId)?.date;
-      await this.gameService.setAutoManage(game.id, autoApplied ?? null, picked ? Date.parse(picked) : undefined);
+      const picked = this.editEspnGames().find(g => g.id === v.espnGameId);
+      await this.gameService.setAutoManage(game.id, autoApplied ?? null, kickoffMs(picked));
       return autoApplied;
     } catch {
       this.toastService.warning('Saved, but Auto-lock and draw could not be changed. Try again in a moment.');

@@ -7,6 +7,7 @@ import { SeasonGamesService } from '../../../core/services/season-games.service'
 import { ToastService } from '../../../core/services/toast.service';
 import { splitFractions } from '../../../core/plans';
 import { drawBoardNumbers } from '../../../core/utils/draw-numbers';
+import { kickoffMs } from '../../../core/utils/kickoff-time';
 import { clearCountNote, clearGameStep } from '../../../core/utils/season-games';
 import type { EditGameValues } from '../components/edit-game-dialog/edit-game-dialog.component';
 import { emptyScores } from '../utils/board-math';
@@ -231,8 +232,7 @@ export class HostActionsService {
     }
     if (state.canAutoManage() && values.autoManage !== !!state.autoManage) {
       try {
-        const date = state.linkedEspnGame()?.date;
-        await this.gameService.setAutoManage(state.gameId, values.autoManage ? { enabled: true, resize: true } : null, date ? Date.parse(date) : undefined);
+        await this.gameService.setAutoManage(state.gameId, values.autoManage ? { enabled: true, resize: true } : null, kickoffMs(state.linkedEspnGame()));
         state.autoManage = values.autoManage ? { enabled: true, resize: true } : undefined;
       } catch {
         this.toastService.warning('Saved, but Auto-lock and draw could not be changed. Try again in a moment.');
