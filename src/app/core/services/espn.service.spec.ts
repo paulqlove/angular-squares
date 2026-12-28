@@ -80,6 +80,13 @@ describe('parseSummary', () => {
     expect(game.period).toBe(4);
   });
 
+  it('marks a kickoff time that is not set, which the summary flags on its header', () => {
+    const tbd: any = structuredClone(collegeSummary);
+    tbd.header.timeValid = false;
+    expect(parseSummary(tbd, 'nfl')!.timeTbd).toBe(true);
+    expect(parseSummary(collegeSummary, 'ncaaf')!.timeTbd).toBeUndefined();
+  });
+
   it('returns null when there is no game in it', () => {
     expect(parseSummary({}, 'ncaaf')).toBeNull();
     expect(parseSummary({ header: { id: '1', competitions: [] } }, 'nfl')).toBeNull();
@@ -94,6 +101,13 @@ describe('parseScoreboard', () => {
     expect(game.homeLogo).toBe('https://a.espncdn.com/i/teamlogos/ncaa/500/130.png');
     expect(game.quarters.slice(0, 2)).toEqual([{ home: 3, away: 0 }, { home: 7, away: 0 }]);
     expect(game.name).toBe('Ohio State Buckeyes at Michigan Wolverines');
+  });
+
+  it('marks a kickoff time that is not set', () => {
+    const board = structuredClone(featuredScoreboard) as any;
+    expect(parseScoreboard(board, 'ncaaf')[0].timeTbd).toBeUndefined();
+    board.events[0].competitions[0].timeValid = false;
+    expect(parseScoreboard(board, 'ncaaf')[0].timeTbd).toBe(true);
   });
 });
 
@@ -142,5 +156,17 @@ describe('EspnService.getGame', () => {
       .mockResolvedValueOnce(json(featuredScoreboard));
     vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(await service.getGame('401866461', 'ncaaf')).toBeNull();
+  });
+});
+
+describe('EspnService.getTeamSchedule', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('marks only the games whose kickoff time is not set', async () => {
+    const week = (id: string, timeValid: boolean) => ({ id, date: '2999-01-10T05:00Z', competitions: [{ timeValid, competitors: [] }] });
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({ events: [week('set', true), week('open', false)] })));
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'browser' }] });
+    const games = await TestBed.inject(EspnService).getTeamSchedule('6');
+    expect(games.map(game => game.timeTbd)).toEqual([undefined, true]);
   });
 });

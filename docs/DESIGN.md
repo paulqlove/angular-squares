@@ -480,6 +480,8 @@ The Brand Brief owns this. In short: the friend who's great at hosting; announce
 
 Mono labels are lowercase fragments in data (`64 / 100 claimed`) and caps in UI (`GAME CODE`).
 
+A game whose kickoff time isn't set shows `Time TBD` in the time's place, with its day kept: `Sun, Jan 10 · Time TBD`. Never show the feed's midnight stand-in (`core/utils/kickoff-time.ts`).
+
 ---
 
 ## 10. Migration plan for angular-squares

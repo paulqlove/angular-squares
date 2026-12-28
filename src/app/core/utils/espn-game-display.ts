@@ -1,4 +1,5 @@
 import type { EspnGame } from '../services/espn.service';
+import { Kickoff, TIME_TBD, easternDate } from './kickoff-time';
 
 export function gameStatusClass(status: string): string {
   switch (status) {
@@ -14,24 +15,15 @@ export function gameStatusText(game: EspnGame): string {
   return 'Final';
 }
 
-export function formatGameDate(isoDate: string): string {
-  return new Date(isoDate).toLocaleDateString(undefined, {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit'
-  });
-}
-
-/** Kickoff time for the game picker: "7:30 PM". */
-export function formatGameTime(isoDate: string): string {
-  return new Date(isoDate).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+/** Kickoff time for the game picker: "7:30 PM", or "Time TBD" until it is set. */
+export function formatGameTime(game: Kickoff): string {
+  if (game.timeTbd) return TIME_TBD;
+  return new Date(game.date).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
 
 /** Kickoff day for the game picker: "Today", "Tomorrow", or "Thu, Nov 12". */
-export function formatGameDay(isoDate: string, now: Date = new Date()): string {
-  const day = new Date(isoDate);
+export function formatGameDay(game: Kickoff, now: Date = new Date()): string {
+  const day = game.timeTbd ? easternDate(game.date) : new Date(game.date);
   const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const diff = Math.round((start(day) - start(now)) / 86400000);
   if (diff === 0) return 'Today';

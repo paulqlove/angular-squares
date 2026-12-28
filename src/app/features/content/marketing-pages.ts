@@ -420,7 +420,7 @@ export const MARKETING_PAGES: Record<string, MarketingPage> = {
         heading: 'Thanksgiving week games',
         paragraphs: ['Each board follows one game. Pick the one your table will watch, or give each game its own board.'],
         bullets: SCHEDULE.thanksgiving.map(game =>
-          `${game.awayTeamFull} at ${game.homeTeamFull}: ${formatKickoff(game.date)}${game.network ? ` on ${game.network}` : ''}`)
+          `${game.awayTeamFull} at ${game.homeTeamFull}: ${formatKickoff(game)}${game.network ? ` on ${game.network}` : ''}`)
       }] : []),
       {
         heading: 'One board or one per game',

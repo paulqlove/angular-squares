@@ -1,6 +1,7 @@
 import { Injectable, inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { isEspnStatusFinal } from '../utils/board-activity';
+import { timeTbdField } from '../utils/kickoff-time';
 import { isUpcoming } from '../utils/upcoming-games';
 
 export type SportType = 'nfl' | 'nba' | 'ncaaf' | 'ufl' | 'wnba' | 'afl';
@@ -20,6 +21,8 @@ export interface EspnGame {
   completed: boolean;
   quarters: { home: number; away: number }[];
   date: string; // ISO date string
+  /** The day is set but the kickoff time isn't; `date` holds ESPN's midnight ET stand-in. */
+  timeTbd?: boolean;
   /** Team look for the game picker, when ESPN sends it: nickname, logo (ESPN's image host only) and a colour that shows on a light card */
   awayName?: string;
   homeName?: string;
@@ -231,6 +234,7 @@ export class EspnService {
             completed: false,
             quarters: Array(periodCount).fill({ home: 0, away: 0 }),
             date: event.date || '',
+            ...timeTbdField(event, competition),
             ...gameLook(awayCompetitor, homeCompetitor)
           };
         });
@@ -256,10 +260,10 @@ export function parseSummary(data: any, sport: SportType): EspnGame | null {
   const competition = header?.competitions?.[0];
   const id = header?.id ?? competition?.id;
   if (!competition || id == null) return null;
-  return parseEvent({ id: String(id), date: competition.date }, competition, competition.status, sport);
+  return parseEvent({ id: String(id), date: competition.date, timeValid: header.timeValid }, competition, competition.status, sport);
 }
 
-/** One game from an event (id, name, date), its competition and its status. */
+/** One game from an event (id, name, date, timeValid), its competition and its status. */
 function parseEvent(event: any, competition: any, status: any, sport: SportType): EspnGame {
   const periodCount = SPORT_CONFIG[sport].periods;
   const homeCompetitor = competition?.competitors?.find((c: any) => c.homeAway === 'home');
@@ -306,6 +310,7 @@ function parseEvent(event: any, competition: any, status: any, sport: SportType)
     completed: !!status?.type?.completed,
     quarters,
     date: event?.date || '',
+    ...timeTbdField(event, competition),
     ...gameLook(awayCompetitor, homeCompetitor)
   };
 }
