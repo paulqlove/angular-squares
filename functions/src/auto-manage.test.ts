@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { AUTO_MANAGE_GRACE_MS, AUTO_MANAGE_DELAY_MS, drawLine, planAutoManage, reshuffleSquares, smallestFit } from "./auto-manage";
-import { runDueAutoManage } from "./auto-manage-run";
+import { AutoManageRunDeps, CHECK_AHEAD_MS, RECHECK_MS, runDueAutoManage } from "./auto-manage-run";
+import { KickoffTime } from "./kickoff";
 
 const KICKOFF = Date.parse("2026-11-08T18:00:00Z");
 const RUN_AT = KICKOFF + AUTO_MANAGE_DELAY_MS;
@@ -97,8 +98,9 @@ describe("runDueAutoManage", () => {
     let stored = board(20, { autoManage: settings(true) });
     const writes: Record<string, unknown>[] = [];
     const deps = {
-      readDue: async () => ({ ABC123: RUN_AT }),
+      readQueue: async () => ({ ABC123: RUN_AT }),
       readGame: async () => stored,
+      readKickoff: async () => KICKOFF,
       update: async (u: Record<string, unknown>) => {
         writes.push(u);
         stored = { ...stored, autoManageResult: u["games/ABC123/autoManageResult"] };
@@ -118,7 +120,8 @@ describe("runDueAutoManage", () => {
     const writes: Record<string, unknown>[] = [];
     const games: Record<string, unknown> = { OFF123: board(20, { autoManage: undefined }), ON1234: null };
     const result = await runDueAutoManage({
-      readDue: async () => ({ OFF123: RUN_AT, GONE12: RUN_AT, "../x": RUN_AT }),
+      readKickoff: async () => KICKOFF,
+      readQueue: async () => ({ OFF123: RUN_AT, GONE12: RUN_AT, "../x": RUN_AT }),
       readGame: async (id) => games[id] ?? null,
       update: async (u) => { writes.push(u); },
       now: () => AT,
@@ -131,9 +134,121 @@ describe("runDueAutoManage", () => {
 
   it("does nothing when nothing is due", async () => {
     let called = false;
-    const result = await runDueAutoManage({ readDue: async () => null, readGame: async () => null, update: async () => { called = true; }, now: () => AT });
+    const result = await runDueAutoManage({ readQueue: async () => null, readGame: async () => null, readKickoff: async () => null, update: async () => { called = true; }, now: () => AT });
     assert.deepEqual(result, { due: 0, ran: 0 });
     assert.equal(called, false);
+  });
+});
+
+describe("runDueAutoManage and the real kickoff", () => {
+  /** ESPN's midnight ET stand-in for Jan 10 2027, saved as if it were a kickoff. */
+  const FILLER_RUN = Date.parse("2027-01-10T05:00Z") + AUTO_MANAGE_DELAY_MS;
+  const HOUR = 3_600_000;
+  const linked = { espnEventId: "401873175", espnSport: "nfl" };
+
+  /** One job run over an in-memory queue; the writes land in `store` the way the database applies them. */
+  function setup(runAt: number | undefined, queuedAt: number) {
+    const store = {
+      queue: { ABC123: queuedAt } as Record<string, number>,
+      game: board(40, { ...linked, autoManage: { enabled: true, resize: false, ...(runAt ? { runAt } : {}) } }),
+    };
+    const lookups: number[] = [];
+    const run = (now: number, kickoff: KickoffTime) => {
+      const deps: AutoManageRunDeps = {
+        readQueue: async (until) => Object.fromEntries(Object.entries(store.queue).filter(([, at]) => at <= until)),
+        readGame: async () => store.game,
+        readKickoff: async () => { lookups.push(now); return kickoff; },
+        update: async (updates) => {
+          for (const [path, value] of Object.entries(updates)) {
+            if (path === "autoManageQueue/ABC123") value === null ? delete store.queue["ABC123"] : (store.queue["ABC123"] = value as number);
+            else if (path === "games/ABC123/autoManage/runAt") store.game["autoManage"] = { enabled: true, resize: false, ...(value === null ? {} : { runAt: value }) };
+            else store.game[path.replace("games/ABC123/", "")] = value;
+          }
+        },
+        now: () => now,
+      };
+      return runDueAutoManage(deps);
+    };
+    const savedRunAt = () => (store.game["autoManage"] as { runAt?: number }).runAt;
+    return { store, run, lookups, savedRunAt };
+  }
+
+  it("never locks at the midnight stand-in, even on a board saved with it, and looks again in an hour", async () => {
+    const t = setup(FILLER_RUN, FILLER_RUN);
+    const now = FILLER_RUN + 1000;
+    assert.deepEqual(await t.run(now, "tbd"), { due: 1, ran: 0 });
+    assert.equal(t.store.game["isLocked"], false);
+    assert.equal(t.savedRunAt(), undefined);
+    assert.equal(t.store.queue["ABC123"], now + RECHECK_MS);
+  });
+
+  it("follows the kickoff once ESPN sets it, then locks 5 minutes after it", async () => {
+    const t = setup(undefined, FILLER_RUN);
+    const kickoff = Date.parse("2027-01-10T21:25Z");
+    const hourly = FILLER_RUN - AUTO_MANAGE_DELAY_MS - 30 * HOUR;
+    await t.run(hourly, "tbd");
+    assert.equal(t.store.queue["ABC123"], FILLER_RUN);
+    await t.run(hourly + HOUR, kickoff);
+    assert.equal(t.savedRunAt(), kickoff + AUTO_MANAGE_DELAY_MS);
+    assert.equal(t.store.queue["ABC123"], kickoff + AUTO_MANAGE_DELAY_MS);
+    await t.run(kickoff + AUTO_MANAGE_DELAY_MS - 1000, kickoff);
+    assert.equal(t.store.game["isLocked"], false);
+    assert.equal((await t.run(kickoff + AUTO_MANAGE_DELAY_MS, kickoff)).ran, 1);
+    assert.equal(t.store.game["isLocked"], true);
+    assert.equal(t.store.queue["ABC123"], undefined);
+  });
+
+  it("catches a game moved a day earlier before its new kickoff", async () => {
+    const t = setup(FILLER_RUN, FILLER_RUN);
+    const saturday = Date.parse("2027-01-09T21:30Z");
+    const hourly = Date.parse("2027-01-08T12:00Z");
+    assert.ok(FILLER_RUN - hourly < CHECK_AHEAD_MS);
+    await t.run(hourly, saturday);
+    assert.equal(t.store.queue["ABC123"], saturday + AUTO_MANAGE_DELAY_MS);
+    assert.equal((await t.run(saturday + AUTO_MANAGE_DELAY_MS, saturday)).ran, 1);
+  });
+
+  it("moves a board to a later kickoff instead of locking at the old one", async () => {
+    const t = setup(RUN_AT, RUN_AT);
+    const later = KICKOFF + 4 * HOUR;
+    assert.equal((await t.run(AT, later)).ran, 0);
+    assert.equal(t.store.game["isLocked"], false);
+    assert.equal(t.store.queue["ABC123"], later + AUTO_MANAGE_DELAY_MS);
+  });
+
+  it("runs a normal game as before, and changes nothing on the hourly look", async () => {
+    const t = setup(RUN_AT, RUN_AT);
+    const before = structuredClone(t.store);
+    await t.run(KICKOFF - 10 * HOUR, KICKOFF);
+    assert.deepEqual(t.store, before);
+    assert.equal((await t.run(RUN_AT, KICKOFF)).ran, 1);
+    assert.equal(t.store.game["isLocked"], true);
+  });
+
+  it("only looks ahead on the hour", async () => {
+    const t = setup(RUN_AT, RUN_AT);
+    await t.run(KICKOFF - 10 * HOUR + 60_000, KICKOFF);
+    assert.equal(t.lookups.length, 0);
+  });
+
+  it("uses the saved time when ESPN can't be reached, and keeps waiting when there is none", async () => {
+    const set = setup(RUN_AT, RUN_AT);
+    assert.equal((await set.run(AT, null)).ran, 1);
+    const unset = setup(undefined, FILLER_RUN);
+    assert.equal((await unset.run(FILLER_RUN, null)).ran, 0);
+    assert.equal(unset.store.queue["ABC123"], FILLER_RUN + RECHECK_MS);
+  });
+
+  it("asks ESPN once for boards on the same game", async () => {
+    let asked = 0;
+    await runDueAutoManage({
+      readQueue: async () => ({ AAA111: RUN_AT, BBB222: RUN_AT }),
+      readGame: async () => board(40, linked),
+      readKickoff: async () => { asked += 1; return KICKOFF; },
+      update: async () => undefined,
+      now: () => AT,
+    });
+    assert.equal(asked, 1);
   });
 });
 

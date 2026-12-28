@@ -10,6 +10,7 @@ import { continueUrl, directLink, isValidEmail, renderEmail, withAccountHint } f
 import { fetchScoreboard } from "./espn";
 import { syncLiveScores } from "./sync";
 import { runDueAutoManage } from "./auto-manage-run";
+import { fetchKickoff } from "./kickoff";
 import { PREVIEW_PATHS, PreviewFields, previewFields } from "./preview-card";
 import { checkoutRefusal, Entitlement, giftKey, PurchaseRecord, isPriceId, stripeErrorSummary } from "./season-pass";
 import { StripeEventDeps } from "./stripe-events";
@@ -64,8 +65,8 @@ export const syncEspnScores = onSchedule(
 );
 
 /**
- * Locks, shrinks and draws boards whose host switched on Auto-manage. The run time is
- * saved on the board by the app (kickoff plus 5 minutes), so this never asks a sports feed.
+ * Locks, shrinks and draws boards whose host switched on Auto-manage, 5 minutes after kickoff.
+ * Before a board runs, and hourly over its last two days, its time is checked against ESPN's kickoff.
  * Deploy by hand: firebase deploy --only functions:runAutoManage
  */
 export const runAutoManage = onSchedule(
@@ -81,9 +82,10 @@ export const runAutoManage = onSchedule(
   async () => {
     const db = getDatabase();
     const result = await runDueAutoManage({
-      readDue: async (now) =>
-        (await db.ref("autoManageQueue").orderByValue().endAt(now).limitToFirst(50).get()).val(),
+      readQueue: async (until) =>
+        (await db.ref("autoManageQueue").orderByValue().endAt(until).limitToFirst(200).get()).val(),
       readGame: async (boardId: string) => (await db.ref(`games/${boardId}`).get()).val(),
+      readKickoff: fetchKickoff,
       update: async (updates) => {
         await db.ref().update(updates);
       },

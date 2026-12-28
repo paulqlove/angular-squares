@@ -1,4 +1,4 @@
-/** The board locks and draws this long after kickoff, so late joiners can still fill squares. The app saves kickoff plus this as runAt. */
+/** The board locks and draws this long after kickoff, so late joiners can still fill squares. */
 export const AUTO_MANAGE_DELAY_MS = 5 * 60 * 1000;
 /** Past runAt by this much (a long outage), the run is skipped: the game is over or nearly so. */
 export const AUTO_MANAGE_GRACE_MS = 90 * 60 * 1000;
@@ -9,7 +9,7 @@ export interface AutoManageSettings {
   enabled: boolean;
   /** Also shrink a half-empty board (100 to 50 or 25, 50 to 25) before drawing. */
   resize: boolean;
-  /** When to run, in ms: kickoff plus the delay, saved by the app from the game the host picked. */
+  /** When to run, in ms: kickoff plus the delay. Saved by the app, then kept on the real kickoff by the job. */
   runAt: number;
 }
 
@@ -69,6 +69,17 @@ export function drawLine(count: number, rng: () => number = Math.random): number
   return shuffled(Array.from({ length: n }, (_, i) => i), rng);
 }
 
+/** The board still has a run ahead of it: switched on, and it hasn't run yet. */
+export function isAutoManageWaiting(raw: unknown): raw is Record<string, unknown> {
+  const board = raw as { autoManage?: { enabled?: unknown }; autoManageResult?: unknown } | null;
+  return board?.autoManage?.enabled === true && !board.autoManageResult;
+}
+
+/** The saved run time, or null while the game has no kickoff time. */
+export function savedRunAt(raw: Record<string, unknown>): number | null {
+  return readSettings(raw)?.runAt ?? null;
+}
+
 export function readSettings(raw: Record<string, unknown>): AutoManageSettings | null {
   const value = raw["autoManage"];
   if (!value || typeof value !== "object") return null;
@@ -88,7 +99,7 @@ function squaresOf(raw: Record<string, unknown>): Record<string, string> {
 
 /**
  * Database updates for one board, or null when it is not time (or nothing to do).
- * The time comes from the board itself (autoManage.runAt), so no sports feed is needed.
+ * The time is the board's own autoManage.runAt; auto-manage-run.ts checks it against the real kickoff first.
  * Runs once: it always ends by writing autoManageResult, and a board that already
  * has one is left alone. The host cancels by switching autoManage off.
  */
